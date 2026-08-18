@@ -329,6 +329,36 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
     }
 
     /**
+     * Verification: Domain does not depend on Infrastructure
+     */
+    public function test_domain_isolation_from_infrastructure(): void
+    {
+        $domainPath = $this->basePath('modules/Core/Domain');
+        $phpFiles = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($domainPath, \RecursiveDirectoryIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::LEAVES_ONLY
+        );
+
+        $violations = [];
+        foreach ($phpFiles as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $contents = file_get_contents($file->getRealPath());
+
+            if (preg_match('/use\s+Jmf\\\\Core\\\\Infrastructure\\\\/', $contents)) {
+                $violations[] = "Domain file {$file->getFileName()} imports Infrastructure";
+            }
+        }
+
+        $this->assertEmpty(
+            $violations,
+            'Domain must not import Infrastructure. Violations: '.implode(', ', $violations)
+        );
+    }
+
+    /**
      * Verification: All structural barriers are in place
      */
     public function test_all_barriers_configured(): void

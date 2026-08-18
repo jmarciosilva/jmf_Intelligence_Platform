@@ -530,7 +530,7 @@ Restrições permanentes, válidas de **F1.1 até F10.7**, derivadas de `ARCHITE
 
 ---
 
-#### F1.3 — Tenant e TenantContext ⬜
+#### F1.3 — Tenant e TenantContext ✅
 
 **Objetivo:** implementar a raiz de isolamento e o mecanismo que a torna automática.
 
@@ -584,10 +584,10 @@ Restrições permanentes, válidas de **F1.1 até F10.7**, derivadas de `ARCHITE
 **Segurança:** tenant `suspended` bloqueia ingestão e permite leitura (`§11`); tentativa de acesso a tenant arquivado registra evento.
 
 **Critérios de aceite:**
-- [ ] Nenhuma query em tabela multi-tenant executa sem contexto.
-- [ ] Global scope aplicado automaticamente, sem `where` manual.
-- [ ] Teste que prova que remover o global scope faz um teste de isolamento falhar.
-- [ ] Comando `artisan jmf:tenant:create` funcional.
+- [x] Nenhuma query em tabela multi-tenant executa sem contexto.
+- [x] Global scope aplicado automaticamente, sem `where` manual.
+- [x] Teste que prova que remover o global scope faz um teste de isolamento falhar.
+- [x] Comando `artisan jmf:tenant:create` funcional.
 
 **Definition of Done:** padrão de migration multi-tenant documentado e seguido por todas as tabelas subsequentes.
 

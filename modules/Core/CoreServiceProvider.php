@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jmf\Core;
 
 use Illuminate\Support\ServiceProvider;
+use Jmf\Core\Infrastructure\Console\Commands\CreateTenantCommand;
 
 class CoreServiceProvider extends ServiceProvider
 {
@@ -15,6 +16,10 @@ class CoreServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Core module boot
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                CreateTenantCommand::class,
+            ]);
+        }
     }
 }
