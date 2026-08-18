@@ -1,0 +1,94 @@
+deptrac:
+  paths:
+    - modules
+
+  layers:
+    - name: Core
+      collectors:
+        - type: directory
+          regex: ^modules/Core/
+
+    - name: Intelligence
+      collectors:
+        - type: directory
+          regex: ^modules/Intelligence/
+
+    - name: Measurement
+      collectors:
+        - type: directory
+          regex: ^modules/Measurement/
+
+    - name: Integration
+      collectors:
+        - type: directory
+          regex: ^modules/Integration/
+
+    - name: Verticals
+      collectors:
+        - type: directory
+          regex: ^modules/Verticals/
+
+    - name: OpportunityIntelligence
+      collectors:
+        - type: directory
+          regex: ^modules/Intelligence/Opportunity/
+
+    - name: OpportunityContracts
+      collectors:
+        - type: directory
+          regex: ^modules/Intelligence/Opportunity/Contracts/
+
+  ruleset:
+    # PROHIBITION #1 & #2: Core isolation — can NEVER import anything
+    - name: "Core cannot import Intelligence (§8.1)"
+      layer: Core
+      dependsOn: Intelligence
+      allow: false
+
+    - name: "Core cannot import Measurement (§8.1)"
+      layer: Core
+      dependsOn: Measurement
+      allow: false
+
+    - name: "Core cannot import Verticals (§8.1)"
+      layer: Core
+      dependsOn: Verticals
+      allow: false
+
+    # Intelligence domains can import Core Contracts and Measurement outcomes
+    - name: "Intelligence cannot import Verticals"
+      layer: Intelligence
+      dependsOn: Verticals
+      allow: false
+
+    # Measurement: Core + Opportunity Intelligence Contracts only (§8.1 row Measurement)
+    - name: "Measurement cannot import Intelligence (except Opportunity Contracts)"
+      layer: Measurement
+      dependsOn: Intelligence
+      allow: false
+
+    - name: "Measurement can import Opportunity Contracts (§8.1)"
+      layer: OpportunityIntelligence
+      dependsOn: OpportunityContracts
+      allow: true
+
+    - name: "Measurement cannot import Verticals"
+      layer: Measurement
+      dependsOn: Verticals
+      allow: false
+
+    # Integration: Core only
+    - name: "Integration cannot import Intelligence"
+      layer: Integration
+      dependsOn: Intelligence
+      allow: false
+
+    - name: "Integration cannot import Measurement"
+      layer: Integration
+      dependsOn: Measurement
+      allow: false
+
+    - name: "Integration cannot import Verticals"
+      layer: Integration
+      dependsOn: Verticals
+      allow: false

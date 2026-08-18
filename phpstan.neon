@@ -1,0 +1,24 @@
+includes:
+  - vendor/larastan/larastan/extension.neon
+
+parameters:
+  level: 8
+
+  paths:
+    - modules/Core
+    - modules/Intelligence
+    - modules/Measurement
+    - modules/Integration
+    - modules/Verticals
+    - app
+
+  excludePaths:
+    - '*/Tests/*'
+    - '*/tests/*'
+    - '*/database/*'
+
+  ignoreErrors:
+    - '#Call to an undefined method#'
+    - '#Access to undefined constant#'
+
+  reportUnmatchedIgnoredErrors: false

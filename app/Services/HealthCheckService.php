@@ -30,8 +30,7 @@ final readonly class HealthCheckService
         private DatabaseManager $database,
         private RedisFactory $redis,
         private LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     /**
      * Liveness: o processo está de pé e capaz de executar código.

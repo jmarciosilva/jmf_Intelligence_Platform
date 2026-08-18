@@ -8,6 +8,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Redis\Connections\Connection as RedisConnection;
 use Psr\Log\LoggerInterface;
+use Tests\TestCase;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,7 +18,7 @@ use Psr\Log\LoggerInterface;
 | Deptrac e pertencem a F1.2 — não são configurados aqui.
 */
 
-pest()->extend(Tests\TestCase::class)->in('Feature');
+pest()->extend(TestCase::class)->in('Feature');
 
 /**
  * Monta o HealthCheckService REAL com dependências falsas.

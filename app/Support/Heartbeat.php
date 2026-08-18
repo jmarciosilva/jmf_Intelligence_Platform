@@ -27,9 +27,7 @@ final readonly class Heartbeat
     /** Sobrevive a qualquer intervalo de health check previsto (§39.2). */
     private const int TTL_SECONDS = 600;
 
-    public function __construct(private RedisFactory $redis)
-    {
-    }
+    public function __construct(private RedisFactory $redis) {}
 
     /** Renova o heartbeat do papel com o instante atual. */
     public function touch(string $role): void

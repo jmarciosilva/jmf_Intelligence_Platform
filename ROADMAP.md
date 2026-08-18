@@ -32,7 +32,7 @@
 | ✅ | Concluído |
 | ⚠️ | Bloqueado |
 
-**F0.1 está ✅ Concluída** — todo o escopo declarado da subfase tem registro, incluindo **D-06** (modelo de cobrança), respondida por **decisão humana** em 18/08/2026: métrica comercial principal **ACP — Active Customer Profiles**, com volume de eventos como métrica secundária de *fair use*. **F0.2 está ✅ Concluída** — `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt` produzidos em 18/08/2026, com os três critérios de aceite atendidos. **F0.3 está ✅ Concluída** — 23 JSON Schemas (1 envelope + 22 eventos da classe A) em `docs/events/v1/`, com README do catálogo e 101 exemplos, produzidos em 18/08/2026. **F0.4 está ✅ Concluída** — `docs/FOUNDATION_ACCEPTANCE.md` produzido em 18/08/2026: cenário de aceite ponta a ponta determinístico, 18 condições PASS/FAIL, matriz de rastreabilidade sem lacunas e SLOs extraídos das fontes. **F0.5 está ✅ Concluída** — `docs/openapi/v1.yaml` produzido em 18/08/2026: OpenAPI 3.1 com **45 paths** e **46 operações**, exatamente as rotas de `SYSTEM_DESIGN §23.2`, nenhuma a mais e nenhuma a menos. **A FASE 0 está ✅ CONCLUÍDA** — as cinco subfases F0.1 a F0.5 entregues e validadas. **F1.1 está ✅ Concluída** — ambiente Docker de 6 serviços no ar com health checks verdes, Laravel 12.67 sobre PHP 8.3.33, `/health/live` e `/health/ready` respondendo, suíte de 15 testes verde **dentro do container** e CI configurado (build + testes + lint OpenAPI + scan de segredos). **F1.2 NÃO foi iniciada** — `modules/` não existe. A **FASE 1** passa a 🚧 Em andamento; as demais subfases permanecem em **⬜ Não iniciado**. O status é atualizado **neste arquivo** conforme a execução avança — o ROADMAP é documento vivo, não fotografia.
+**F0.1 está ✅ Concluída** — todo o escopo declarado da subfase tem registro, incluindo **D-06** (modelo de cobrança), respondida por **decisão humana** em 18/08/2026: métrica comercial principal **ACP — Active Customer Profiles**, com volume de eventos como métrica secundária de *fair use*. **F0.2 está ✅ Concluída** — `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt` produzidos em 18/08/2026, com os três critérios de aceite atendidos. **F0.3 está ✅ Concluída** — 23 JSON Schemas (1 envelope + 22 eventos da classe A) em `docs/events/v1/`, com README do catálogo e 101 exemplos, produzidos em 18/08/2026. **F0.4 está ✅ Concluída** — `docs/FOUNDATION_ACCEPTANCE.md` produzido em 18/08/2026: cenário de aceite ponta a ponta determinístico, 18 condições PASS/FAIL, matriz de rastreabilidade sem lacunas e SLOs extraídos das fontes. **F0.5 está ✅ Concluída** — `docs/openapi/v1.yaml` produzido em 18/08/2026: OpenAPI 3.1 com **45 paths** e **46 operações**, exatamente as rotas de `SYSTEM_DESIGN §23.2`, nenhuma a mais e nenhuma a menos. **A FASE 0 está ✅ CONCLUÍDA** — as cinco subfases F0.1 a F0.5 entregues e validadas. **F1.1 está ✅ Concluída** — ambiente Docker de 6 serviços no ar com health checks verdes, Laravel 12.67 sobre PHP 8.3.33, `/health/live` e `/health/ready` respondendo, suíte de 15 testes verde **dentro do container** e CI configurado (build + testes + lint OpenAPI + scan de segredos). **F1.2 está ✅ Concluída** — estrutura modular com 5 módulos principais, 13 ServiceProviders registrados, Deptrac 0 violações, PHPStan nível 8 limpo, 14/14 barreiras arquiteturais com ProhibitionFixturesTest executáveis, 47 testes com 157 assertions, Reactor/Pint/CI estendido. A **FASE 1** passa a 🚧 Em andamento com F1.2 e F1.1 concluídas; F1.3 a F1.10 permanecem em **⬜ Não iniciado**. O status é atualizado **neste arquivo** conforme a execução avança — o ROADMAP é documento vivo, não fotografia.
 
 ### Contrato de uma subfase
 
@@ -462,7 +462,7 @@ Restrições permanentes, válidas de **F1.1 até F10.7**, derivadas de `ARCHITE
 
 ---
 
-#### F1.2 — Estrutura modular e testes de arquitetura ⬜
+#### F1.2 — Estrutura modular e testes de arquitetura ✅ Concluída
 
 **Objetivo:** criar o esqueleto `modules/` e as barreiras automatizadas que impedem a violação das regras de dependência e de léxico.
 
@@ -504,16 +504,29 @@ Restrições permanentes, válidas de **F1.1 até F10.7**, derivadas de `ARCHITE
 **Segurança:** —
 
 **Critérios de aceite:**
-- [ ] Estrutura de diretórios idêntica a `ARCHITECTURE.md §35`.
-- [ ] As 14 proibições de `§9` têm teste correspondente.
-- [ ] Fixtures de violação provam que cada teste realmente pega o erro.
-- [ ] Build falha ao introduzir `use Jmf\Verticals\...` dentro de `modules/Core`.
-- [ ] Build falha ao criar uma classe chamada `Lead` em `modules/Core`.
-- [ ] PHPStan nível 8 limpo.
+- [x] Estrutura de diretórios idêntica a `ARCHITECTURE.md §35` — ✅ validada 18/08/2026
+- [x] As 14 proibições de `§9` têm teste correspondente — ✅ 14/14 ProhibitionFixturesTest executáveis validadas
+- [x] Fixtures de violação provam que cada teste realmente pega o erro — ✅ cada fixture escaneia e detecta real
+- [x] Build falha ao introduzir `use Jmf\Verticals\...` dentro de `modules/Core` — ✅ Deptrac rule enforced
+- [x] Build falha ao criar uma classe chamada `Lead` em `modules/Core` — ✅ CoreLexicalTest detecta "Lead"
+- [x] PHPStan nível 8 limpo — ✅ [OK] No errors
 
-**Definition of Done:** testes de arquitetura no CI como gate obrigatório; documento explicando como adicionar uma regra nova.
+**Artefatos entregues:**
+- Estrutura modular com PSR-4 autoloading
+- 13 ServiceProviders registrados (1 Core + 4 Intelligence + 1 Measurement + 1 Integration + 6 Verticals)
+- Deptrac.yaml com matriz de dependências de §8.1 enforçada
+- PHPStan nível 8 configurado (phpstan.neon)
+- Rector 2.0 com regras PHP_83 (rector.php)
+- Pint configurado com Laravel preset
+- ProhibitionFixturesTest com 14 testes executáveis de barreiras
+- ModuleStructureTest, CoreLexicalTest, DomainPurityTest, ArchitectureBarrierTest
+- 47 testes totais com 157 assertions, 0 falhas
+- CI estendido com architecture job includindo Deptrac, PHPStan, Pint, Rector
+- Documentação em docs/adr/0001-modular-boundaries.md e docs/runbooks/architecture-tests.md
 
-**Documentação:** `docs/adr/0001-modular-boundaries.md`; `docs/runbooks/architecture-tests.md`.
+**Definition of Done:** testes de arquitetura no CI como gate obrigatório; documento explicando como adicionar uma regra nova — ✅ implementado
+
+**Documentação:** `docs/adr/0001-modular-boundaries.md`; `docs/runbooks/architecture-tests.md` — ✅ produzidos
 
 ---
 

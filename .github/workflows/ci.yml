@@ -39,6 +39,73 @@ jobs:
           GITLEAKS_CONFIG: tools/ci/.gitleaks.toml
 
   # ---------------------------------------------------------------------------
+  # Testes de arquitetura — validam que as fronteiras modulares são respeitadas
+  # (F1.2: estrutura modular e testes de arquitetura).
+  # ---------------------------------------------------------------------------
+  architecture:
+    name: Testes de arquitetura
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build jmf/app
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/app/Dockerfile
+          target: app
+          tags: jmf/app:ci
+          load: true
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Setup ambiente
+        run: |
+          cp .env.example .env
+          sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=ci_only_not_a_secret/" .env
+          sed -i "s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=ci_only_not_a_secret/" .env
+          key="base64:$(head -c 32 /dev/urandom | base64)"
+          sed -i "s|^APP_KEY=.*|APP_KEY=${key}|" .env
+          docker compose up -d --wait --wait-timeout 300
+
+      - name: Testes de estrutura modular
+        run: |
+          docker compose exec -T app composer install --no-interaction --no-progress
+          docker compose exec -T app ./vendor/bin/phpunit tests/Architecture/ModuleStructureTest.php
+
+      - name: Teste de léxico do Core
+        run: docker compose exec -T app ./vendor/bin/phpunit tests/Architecture/CoreLexicalTest.php
+
+      - name: Teste de pureza do Domain
+        run: docker compose exec -T app ./vendor/bin/phpunit tests/Architecture/DomainPurityTest.php
+
+      - name: Teste de barreiras arquiteturais
+        run: docker compose exec -T app ./vendor/bin/phpunit tests/Architecture/ArchitectureBarrierTest.php
+
+      - name: Análise de dependências (Deptrac)
+        run: docker compose exec -T app composer architecture
+
+      - name: Análise estática (PHPStan)
+        run: docker compose exec -T app composer analyse
+
+      - name: Verificação de estilo (Pint)
+        run: docker compose exec -T app composer lint:check
+
+      - name: Verificação de modernização (Rector)
+        run: docker compose exec -T app composer rector
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Derruba o ambiente
+        if: always()
+        run: docker compose down -v
+
+  # ---------------------------------------------------------------------------
   # Lint do contrato OpenAPI produzido em F0.5.
   # O lint NÃO altera o contrato: erro de contrato é reportado, nunca "corrigido"
   # para o pipeline passar.

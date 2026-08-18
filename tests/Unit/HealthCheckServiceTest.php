@@ -9,7 +9,6 @@ use Psr\Log\LoggerInterface;
  * HealthCheckService com dependências MOCKADAS (ROADMAP F1.1, testes unitários).
  * Nenhum MySQL e nenhum Redis real é tocado aqui.
  */
-
 it('reporta ok quando MySQL e Redis estão saudáveis', function () {
     $report = fakeHealthCheckService(mysqlUp: true, redisUp: true)->ready();
 

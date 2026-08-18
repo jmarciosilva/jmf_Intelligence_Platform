@@ -8,7 +8,6 @@ use App\Services\HealthCheckService;
  * GET /health/live e GET /health/ready (ROADMAP F1.1, testes feature).
  * O contrato é o de docs/openapi/v1.yaml: ambos públicos, sem dado sensível.
  */
-
 it('responde 200 em /health/live', function () {
     $this->getJson('/health/live')
         ->assertOk()

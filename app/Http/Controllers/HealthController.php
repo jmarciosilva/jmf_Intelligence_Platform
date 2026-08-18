@@ -16,9 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class HealthController extends Controller
 {
-    public function __construct(private readonly HealthCheckService $health)
-    {
-    }
+    public function __construct(private readonly HealthCheckService $health) {}
 
     /**
      * GET /health/live — processo respondendo. Consumido pelo healthcheck do Docker.
