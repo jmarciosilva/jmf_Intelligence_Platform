@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/customer.interaction_recorded.json",
+  "title": "customer.interaction_recorded — v1",
+  "description": "Contato registrado entre a empresa e o cliente (D-08). A plataforma registra que houve contato, com canal e direção — nunca o conteúdo do contato.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id",
+    "interaction_external_id",
+    "channel",
+    "direction",
+    "occurred_at"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "interaction_external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "channel": {
+      "enum": [
+        "call",
+        "message",
+        "email",
+        "in_person",
+        "support",
+        "other"
+      ]
+    },
+    "direction": {
+      "enum": [
+        "inbound",
+        "outbound"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_seconds": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "outcome": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 32
+    },
+    "attributes": {
+      "type": "object"
+    }
+  }
+}

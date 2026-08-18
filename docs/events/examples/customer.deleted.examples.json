@@ -1,0 +1,31 @@
+{
+  "event": "customer.deleted",
+  "schema": "../v1/customer.deleted.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Exclusão solicitada na origem",
+      "payload": {
+        "external_id": "C-123"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `external_id` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.external_id",
+      "payload": {}
+    },
+    {
+      "description": "Campo desconhecido `reason` — additionalProperties: false",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.reason",
+      "payload": {
+        "external_id": "C-123",
+        "reason": "lgpd_request"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "event": "transaction.cancelled",
+  "schema": "../v1/transaction.cancelled.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Falta em atendimento — é assim que um no-show chega ao canônico (§18.5)",
+      "payload": {
+        "external_id": "T-1002",
+        "cancellation_reason": "no_show",
+        "occurred_at": "2026-08-20T13:30:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `cancellation_reason` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.cancellation_reason",
+      "payload": {
+        "external_id": "T-1002"
+      }
+    },
+    {
+      "description": "`cancellation_reason` vazio — minLength 1",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.cancellation_reason",
+      "payload": {
+        "external_id": "T-1002",
+        "cancellation_reason": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/signal.captured.json",
+  "title": "signal.captured — v1",
+  "description": "Sinal originado FORA da empresa. `source` é valor de dado, nunca classe no Core — é isto que impede que um provider específico vire estrutura da plataforma. `signal_type` é string livre na v1 e `value` é escalar (string · number · boolean).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source",
+    "signal_key",
+    "signal_type",
+    "value",
+    "captured_at"
+  ],
+  "properties": {
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "signal_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "signal_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "Natureza do sinal, string livre não vazia na v1 — sem enum fechado, porque fechar o vocabulário exigiria conhecer os providers, e o Core não os conhece."
+    },
+    "value": {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ],
+      "description": "Valor escalar do sinal. Aceita string, number e boolean para suportar volume, taxa, estado booleano ou classificação textual sem trazer estrutura específica de provider para o Core. object, array e null não são aceitos."
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 16
+    },
+    "attributes": {
+      "type": "object"
+    }
+  }
+}

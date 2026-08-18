@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/envelope.json",
+  "title": "JMF Intelligence Platform — envelope canônico de evento v1",
+  "description": "Envelope canônico de ingestão (SYSTEM_DESIGN.md §25.1). `tenant_id` NÃO aparece no envelope — é derivado da credencial autenticada (ARCHITECTURE.md §10.2); enviá-lo é 422 tenant_id_not_allowed. Campo desconhecido no envelope é rejeitado com 422 validation_failed (details[].code = unknown_field), nunca ignorado.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "name",
+    "schema_version",
+    "occurred_at",
+    "source",
+    "subject",
+    "payload"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "UUID gerado pelo produtor (v7 recomendado; v5 namespaced obrigatório em adapter). Único por tenant. Imutável: reenvio do mesmo fato conserva o mesmo event_id."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+      "description": "<entidade>.<ação_no_passado>, minúsculas. A pertinência ao catálogo é verificada pelo EventSchemaRegistry, não por este schema: nome fora do catálogo → 422 unknown_event."
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Versão do schema daquele nome de evento. Não suportada → 422 unsupported_schema_version."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Instante do fato na origem, ISO-8601 UTC. Futuro além de 5 min → 422 invalid_payload (regra temporal verificada na ingestão, não por este schema)."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "application_id"
+      ],
+      "properties": {
+        "application_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 191,
+          "description": "Slug ou UUID da application. Divergente da credencial → 422 application_mismatch."
+        },
+        "sdk": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "customer",
+            "product",
+            "transaction",
+            "session",
+            "signal",
+            "catalog"
+          ]
+        },
+        "external_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 191
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "catalog"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": true,
+          "else": {
+            "required": [
+              "external_id"
+            ]
+          }
+        }
+      ],
+      "description": "subject.external_id é obrigatório, exceto quando subject.type = catalog (D-13: a busca é sobre o catálogo, não sobre um produto específico)."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "maxLength": 191
+        },
+        "channel": {
+          "enum": [
+            "web",
+            "app",
+            "store",
+            "phone",
+            "other"
+          ]
+        },
+        "locale": {
+          "type": "string",
+          "maxLength": 35,
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "ip_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Já chega hashado. IP em claro → 422 invalid_payload."
+        },
+        "user_agent_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Já chega hashado. User-Agent bruto → 422 invalid_payload."
+        }
+      },
+      "description": "Nenhum campo de contexto aceita PII em claro: IP e User-Agent viajam exclusivamente como sha256."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Validado contra o JSON Schema de (name, schema_version). Falha → 422 invalid_payload com o campo apontado, nunca com o valor ecoado."
+    },
+    "labels": {
+      "type": "object",
+      "maxProperties": 20,
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      },
+      "description": "Metadado livre do produtor, valores escalares. Não altera semântica nem entra em regra de negócio."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191,
+      "description": "Opcional. Chave alternativa de deduplicação quando o produtor não controla event_id. Não substitui a identidade conceitual de event_id."
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 26,
+      "maxLength": 36,
+      "description": "Rastreabilidade ponta a ponta. Herda o do request quando ausente."
+    },
+    "causation_id": {
+      "type": "string",
+      "minLength": 26,
+      "maxLength": 36,
+      "description": "event_id do evento que causou este."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "name": {
+            "enum": [
+              "customer.created",
+              "customer.updated",
+              "customer.identified",
+              "customer.stage_changed",
+              "customer.interaction_recorded",
+              "customer.merged",
+              "customer.deleted"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "properties": {
+              "type": {
+                "const": "customer"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "name": {
+            "enum": [
+              "product.created",
+              "product.updated",
+              "product.archived",
+              "product.viewed",
+              "product.intent_signaled",
+              "product.intent_withdrawn"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "properties": {
+              "type": {
+                "const": "product"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "name": {
+            "enum": [
+              "catalog.searched"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "properties": {
+              "type": {
+                "const": "catalog"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "name": {
+            "enum": [
+              "transaction.created",
+              "transaction.updated",
+              "transaction.completed",
+              "transaction.cancelled",
+              "transaction.refunded"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "properties": {
+              "type": {
+                "const": "transaction"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "name": {
+            "enum": [
+              "session.started",
+              "session.ended"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "properties": {
+              "type": {
+                "const": "session"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "name": {
+            "enum": [
+              "signal.captured"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subject": {
+            "properties": {
+              "type": {
+                "const": "signal"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

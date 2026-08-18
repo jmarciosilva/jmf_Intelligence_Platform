@@ -1,0 +1,499 @@
+{
+  "subject": "envelope",
+  "schema": "../v1/envelope.schema.json",
+  "note": "Casos de validação do ENVELOPE. Os códigos unknown_event e unsupported_schema_version são decididos pelo EventSchemaRegistry antes da validação de payload (§27.2) e não pelo JSON Schema do envelope. Nenhuma mensagem de erro ecoa o valor recebido — apenas o campo (§35.5).",
+  "valid": [
+    {
+      "description": "catalog.searched — subject.type = catalog SEM external_id (D-13): a busca é sobre o catálogo, não sobre um produto específico",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "product.viewed — subject.type = product COM external_id, encadeado por causation_id ao evento que o originou",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e70",
+        "name": "product.viewed",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "product",
+          "external_id": "SKU-9"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "product_external_id": "SKU-9"
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA",
+        "causation_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f"
+      }
+    },
+    {
+      "description": "Forma mínima: apenas os sete campos obrigatórios",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Nome fora do catálogo Classe A — o registry rejeita antes de qualquer validação de payload (§27.2, etapa 1). `product.searched` foi substituído por `catalog.searched` em D-13",
+      "expected_error": "unknown_event",
+      "expected_field": "name",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "product.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "Nome de evento vertical enviado ao Core — prefixo `x.` nunca é registrado no catálogo canônico (§26.6)",
+      "expected_error": "unknown_event",
+      "expected_field": "name",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "x.marketplace.cart.updated",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "schema_version inexistente para este nome de evento (§27.2, etapa 2)",
+      "expected_error": "unsupported_schema_version",
+      "expected_field": "schema_version",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 2,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "subject.type incompatível com o evento: `catalog.searched` exige subject.type = catalog (§26.2)",
+      "expected_error": "invalid_payload",
+      "expected_field": "subject.type",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "product",
+          "external_id": "SKU-9"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "subject.external_id ausente com subject.type != catalog — obrigatório fora da exceção de D-13",
+      "expected_error": "invalid_payload",
+      "expected_field": "subject.external_id",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "product.viewed",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "product"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "product_external_id": "SKU-9"
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "subject.type fora do enum canônico",
+      "expected_error": "invalid_payload",
+      "expected_field": "subject.type",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "seller",
+          "external_id": "S-1"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "IP em claro em context.ip_hash — o contrato exige sha256:<hex64>",
+      "expected_error": "invalid_payload",
+      "expected_field": "context.ip_hash",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "ip_hash": "200.1.2.3"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "User-Agent bruto em context.user_agent_hash — o contrato exige sha256:<hex64>",
+      "expected_error": "invalid_payload",
+      "expected_field": "context.user_agent_hash",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "user_agent_hash": "Mozilla/5.0 (Windows NT 10.0)"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "`tenant_id` enviado no corpo — nunca vem do payload, é derivado da credencial (ARCHITECTURE.md §10.2). A plataforma responde com o código específico tenant_id_not_allowed",
+      "expected_error": "tenant_id_not_allowed",
+      "expected_field": "tenant_id",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA",
+        "tenant_id": 42
+      }
+    },
+    {
+      "description": "Campo desconhecido no envelope — rejeitado, nunca ignorado (§25.2)",
+      "expected_error": "validation_failed",
+      "expected_field": "event_version",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA",
+        "event_version": 1
+      }
+    },
+    {
+      "description": "`event_id` que não é UUID",
+      "expected_error": "invalid_payload",
+      "expected_field": "event_id",
+      "envelope": {
+        "event_id": "evt-1",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": "matriz"
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    },
+    {
+      "description": "`labels` com valor não escalar — o metadado do produtor admite apenas escalares",
+      "expected_error": "invalid_payload",
+      "expected_field": "labels.store",
+      "envelope": {
+        "event_id": "0192f2c1-6f7a-7c31-9c4e-1a2b3c4d5e6f",
+        "name": "catalog.searched",
+        "schema_version": 1,
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "source": {
+          "application_id": "app_feira_01",
+          "sdk": "php/1.0.0"
+        },
+        "subject": {
+          "type": "catalog"
+        },
+        "context": {
+          "session_id": "s_88a4",
+          "channel": "web",
+          "locale": "pt-BR",
+          "ip_hash": "sha256:9f2b000000000000000000000000000000000000000000000000000000000000",
+          "user_agent_hash": "sha256:71cd000000000000000000000000000000000000000000000000000000000000"
+        },
+        "payload": {
+          "query": "camiseta vermelha",
+          "results_count": 27
+        },
+        "labels": {
+          "store": {
+            "id": 1,
+            "name": "matriz"
+          }
+        },
+        "idempotency_key": "feira-search-2026-08-17-C123-4471",
+        "correlation_id": "01J9K2M7T4QF3B8Z1XW6VYD0PA"
+      }
+    }
+  ]
+}

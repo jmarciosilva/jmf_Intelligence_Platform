@@ -1,0 +1,35 @@
+{
+  "event": "session.ended",
+  "schema": "../v1/session.ended.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Sessão encerrada",
+      "payload": {
+        "session_external_id": "s_88a4",
+        "ended_at": "2026-08-17T14:32:10.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `ended_at` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.ended_at",
+      "payload": {
+        "session_external_id": "s_88a4"
+      }
+    },
+    {
+      "description": "Campo desconhecido `event_count` — é mantido pela plataforma por incremento atômico, não enviado pelo produtor",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.event_count",
+      "payload": {
+        "session_external_id": "s_88a4",
+        "ended_at": "2026-08-17T14:32:10.000Z",
+        "event_count": 12
+      }
+    }
+  ]
+}

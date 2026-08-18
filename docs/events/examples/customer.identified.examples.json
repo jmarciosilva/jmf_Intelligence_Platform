@@ -1,0 +1,49 @@
+{
+  "event": "customer.identified",
+  "schema": "../v1/customer.identified.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Duas chaves de identidade declaradas pela origem",
+      "payload": {
+        "external_id": "C-123",
+        "identity_keys": [
+          {
+            "key_type": "email",
+            "value": "maria@example.com"
+          },
+          {
+            "key_type": "document",
+            "value": "52998224725"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "`identity_keys` vazio — ao menos uma chave é exigida",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.identity_keys",
+      "payload": {
+        "external_id": "C-123",
+        "identity_keys": []
+      }
+    },
+    {
+      "description": "`key_type` fora do enum IdentityKeyType (email · phone · document)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.identity_keys[0].key_type",
+      "payload": {
+        "external_id": "C-123",
+        "identity_keys": [
+          {
+            "key_type": "cpf",
+            "value": "52998224725"
+          }
+        ]
+      }
+    }
+  ]
+}

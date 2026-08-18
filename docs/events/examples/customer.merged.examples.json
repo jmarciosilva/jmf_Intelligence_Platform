@@ -1,0 +1,37 @@
+{
+  "event": "customer.merged",
+  "schema": "../v1/customer.merged.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Unificação por documento",
+      "payload": {
+        "primary_external_id": "C-123",
+        "merged_external_id": "C-456",
+        "rule": "document"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `rule` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.rule",
+      "payload": {
+        "primary_external_id": "C-123",
+        "merged_external_id": "C-456"
+      }
+    },
+    {
+      "description": "`rule` fora do enum IdentityRule (email · document · manual)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.rule",
+      "payload": {
+        "primary_external_id": "C-123",
+        "merged_external_id": "C-456",
+        "rule": "fuzzy"
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "event": "catalog.searched",
+  "schema": "../v1/catalog.searched.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Busca com resultados; `query` é PII e é selada antes da persistência (§7.4.1)",
+      "payload": {
+        "query": "camiseta vermelha",
+        "results_count": 27
+      }
+    },
+    {
+      "description": "Busca sem resultados, com filtros aplicados",
+      "payload": {
+        "query": "camiseta azul",
+        "results_count": 0,
+        "category_external_id": "CAT-3",
+        "filters_applied": [
+          "cor:azul",
+          "tamanho:M"
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "`results_count` negativo",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.results_count",
+      "payload": {
+        "query": "camiseta vermelha",
+        "results_count": -1
+      }
+    },
+    {
+      "description": "`query` vazia",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.query",
+      "payload": {
+        "query": "",
+        "results_count": 27
+      }
+    },
+    {
+      "description": "Campo desconhecido `product_external_id` — a busca NÃO tem produto como sujeito (D-13); additionalProperties: false",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.product_external_id",
+      "payload": {
+        "query": "camiseta vermelha",
+        "results_count": 27,
+        "product_external_id": "SKU-9"
+      }
+    }
+  ]
+}

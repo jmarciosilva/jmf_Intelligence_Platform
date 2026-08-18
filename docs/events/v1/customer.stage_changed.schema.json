@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/customer.stage_changed.json",
+  "title": "customer.stage_changed — v1",
+  "description": "Transição de lifecycle_stage do cliente. É o evento que absorve 'lead qualificado' sem que a palavra exista no Core (§36.3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id",
+    "from_stage",
+    "to_stage"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "from_stage": {
+      "enum": [
+        "unknown",
+        "prospect",
+        "qualified",
+        "active",
+        "recurring",
+        "dormant",
+        "lost"
+      ]
+    },
+    "to_stage": {
+      "enum": [
+        "unknown",
+        "prospect",
+        "qualified",
+        "active",
+        "recurring",
+        "dormant",
+        "lost"
+      ]
+    }
+  }
+}

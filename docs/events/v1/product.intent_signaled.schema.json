@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/product.intent_signaled.json",
+  "title": "product.intent_signaled — v1",
+  "description": "Sinal graduado de interesse sobre um produto (D-09). Única abstração nova da arquitetura v1.1: existe para que Product Intelligence meça o funil sem depender de vertical. Transcrito de SYSTEM_DESIGN.md §26.3. Valores monetários viajam como string decimal (§14).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_external_id",
+    "intent_type",
+    "intent_strength"
+  ],
+  "properties": {
+    "product_external_id": {
+      "type": "string",
+      "maxLength": 191
+    },
+    "intent_type": {
+      "enum": [
+        "saved",
+        "cart_added",
+        "checkout_started",
+        "quote_requested",
+        "contact_requested"
+      ]
+    },
+    "intent_strength": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "quantity": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "unit_amount": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{3}$"
+    }
+  }
+}

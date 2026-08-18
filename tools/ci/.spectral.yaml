@@ -1,0 +1,20 @@
+# Ruleset do lint de OpenAPI (ROADMAP F1.1, CI).
+#
+# Base: as regras oficiais de OAS do Spectral. Os ajustes abaixo são de
+# CONFIGURAÇÃO DE LINT, não de contrato: nenhuma regra aqui altera a semântica
+# de docs/openapi/v1.yaml, que é artefato aprovado em F0.5.
+extends: ["spectral:oas"]
+
+rules:
+  # O contrato usa $ref relativo para os 23 schemas normativos de F0.3
+  # (docs/events/v1/*.schema.json). Isso é deliberado e está registrado em
+  # x-jmf-event-schema-strategy: os schemas têm UMA fonte de verdade e não são
+  # copiados para dentro do OpenAPI.
+  oas3-unused-component: off
+
+  # `info.contact.email` e `info.license` não são exigidos por nenhuma fonte
+  # aprovada; o contrato é privado e não publicado como API pública.
+  info-contact: off
+  info-license: off
+  license-url: off
+  oas3-api-servers: off

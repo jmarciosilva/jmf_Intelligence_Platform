@@ -1,0 +1,59 @@
+# Configuração do scan de segredos (ROADMAP F1.1; SYSTEM_DESIGN §35.2).
+# Objetivo: impedir que credencial entre no repositório. Bloqueia o merge.
+#
+# Nenhum segredo real existe neste arquivo — apenas PADRÕES e allowlist.
+
+title = "JMF Intelligence Platform — gitleaks"
+
+[extend]
+# Regras padrão do gitleaks (chaves de nuvem, tokens, chaves privadas, etc.).
+useDefault = true
+
+# --- Regras próprias da plataforma -----------------------------------------
+
+[[rules]]
+id = "jmf-api-key"
+description = "Credencial de máquina da plataforma (SYSTEM_DESIGN §15.1)"
+# Formato: jmf_<env>_<prefix 12>_<secret 40>
+regex = '''jmf_(live|sndbx)_[A-Za-z0-9]{12}_[A-Za-z0-9]{40}'''
+tags = ["jmf", "api-key"]
+
+[[rules]]
+id = "laravel-app-key"
+description = "APP_KEY do Laravel preenchida em arquivo versionado"
+regex = '''APP_KEY\s*=\s*base64:[A-Za-z0-9+/]{40,}={0,2}'''
+tags = ["laravel", "key"]
+
+[[rules]]
+id = "jmf-identity-pepper"
+description = "JMF_IDENTITY_PEPPER preenchida em arquivo versionado (§39.5)"
+regex = '''JMF_IDENTITY_PEPPER\s*=\s*[A-Za-z0-9+/]{20,}={0,2}'''
+tags = ["jmf", "pepper"]
+
+[allowlist]
+description = "Falsos positivos conhecidos"
+# Sem âncora de início: o mesmo padrão precisa casar tanto no modo `git`
+# (caminho relativo) quanto no modo `dir` (caminho absoluto do scan).
+paths = [
+  # Traz nomes e formatos, jamais valores reais (§39.5).
+  '''\.env\.example$''',
+  # Documentação arquitetural cita FORMATOS de credencial, não credenciais.
+  '''docs/''',
+  '''ARCHITECTURE\.md$''',
+  '''SYSTEM_DESIGN\.md$''',
+  '''ROADMAP\.md$''',
+  '''PRODUCT_VISION_JMF_INTELLIGENCE_PLATFORM\.md$''',
+  # Este próprio arquivo contém os padrões de detecção.
+  '''tools/ci/\.gitleaks\.toml$''',
+  # Código de terceiro, versionado NUNCA (está no .gitignore). Aparece apenas
+  # em varredura de sistema de arquivos; o CI varre o histórico do git.
+  '''vendor/''',
+  '''node_modules/''',
+]
+regexes = [
+  # Placeholders de exemplo usados na documentação e no .env.example.
+  '''change-me-local-only''',
+  '''jmf_live_a1b2c3d4e5f6''',
+  '''<credencial-de-teste-nao-real>''',
+  '''ci_only_not_a_secret''',
+]

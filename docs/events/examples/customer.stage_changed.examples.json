@@ -1,0 +1,37 @@
+{
+  "event": "customer.stage_changed",
+  "schema": "../v1/customer.stage_changed.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Transição prospect → qualified",
+      "payload": {
+        "external_id": "C-123",
+        "from_stage": "prospect",
+        "to_stage": "qualified"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `to_stage` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.to_stage",
+      "payload": {
+        "external_id": "C-123",
+        "from_stage": "prospect"
+      }
+    },
+    {
+      "description": "`to_stage` usa vocabulário de setor, fora do enum canônico",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.to_stage",
+      "payload": {
+        "external_id": "C-123",
+        "from_stage": "prospect",
+        "to_stage": "lead_qualificado"
+      }
+    }
+  ]
+}

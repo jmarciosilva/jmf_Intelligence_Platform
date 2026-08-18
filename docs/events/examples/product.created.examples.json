@@ -1,0 +1,60 @@
+{
+  "event": "product.created",
+  "schema": "../v1/product.created.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Bem físico com marca, categoria e preço de referência",
+      "payload": {
+        "external_id": "SKU-9",
+        "type": "good",
+        "name": "Camiseta vermelha",
+        "brand": "Acme",
+        "category_external_id": "CAT-3",
+        "reference_price": "129.9000",
+        "currency": "BRL"
+      }
+    },
+    {
+      "description": "Serviço, forma mínima",
+      "payload": {
+        "external_id": "SRV-1",
+        "type": "service",
+        "name": "Corte masculino"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `name` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.name",
+      "payload": {
+        "external_id": "SKU-9",
+        "type": "good"
+      }
+    },
+    {
+      "description": "`type` fora do enum ProductType (good · service · plan · contract · procedure)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.type",
+      "payload": {
+        "external_id": "SKU-9",
+        "type": "sku",
+        "name": "Camiseta vermelha"
+      }
+    },
+    {
+      "description": "`currency` fora do padrão ISO-4217 de 3 letras maiúsculas",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.currency",
+      "payload": {
+        "external_id": "SKU-9",
+        "type": "good",
+        "name": "Camiseta",
+        "currency": "R$"
+      }
+    }
+  ]
+}

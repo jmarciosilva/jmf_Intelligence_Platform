@@ -1,0 +1,53 @@
+# .dockerignore — OBRIGATÓRIO e versionado (SYSTEM_DESIGN §39.3.1, regra inviolável 11).
+# Não é otimização de build: é controle de segredo e de reprodutibilidade.
+# Sem ele, o COPY do estágio de produção leva para dentro de uma camada imutável
+# e distribuível exatamente aquilo que §35.2 proíbe.
+
+# --- segredo real na imagem: anula o critério "nenhum segredo na imagem" ---
+.env
+.env.*
+!.env.example
+
+# --- histórico completo, incluindo segredo já removido do HEAD; infla a imagem ---
+.git
+.git/
+.gitignore
+.gitattributes
+
+# --- dependências do host contaminam o artefato; o vendor válido vem do estágio composer-deps ---
+vendor/
+node_modules/
+
+# --- log local pode conter dado de teste; cache de outro ambiente não é reproduzível ---
+storage/logs/
+storage/framework/cache/
+storage/framework/sessions/
+storage/framework/views/
+storage/framework/testing/
+storage/app/public/
+bootstrap/cache/
+
+# --- não pertencem ao artefato de runtime ---
+tests/
+docs/
+*.md
+phpunit.xml
+
+# --- orquestração e CI não pertencem à imagem ---
+docker-compose.yml
+docker-compose.*.yml
+.github/
+tools/ci/
+.dockerignore
+
+# --- ruído de ambiente local ---
+.idea/
+.vscode/
+.fleet/
+.phpunit.result.cache
+.phpunit.cache/
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log

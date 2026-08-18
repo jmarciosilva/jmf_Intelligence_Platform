@@ -1,0 +1,30 @@
+{
+  "event": "product.archived",
+  "schema": "../v1/product.archived.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Produto retirado do catálogo",
+      "payload": {
+        "external_id": "SKU-9"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `external_id` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.external_id",
+      "payload": {}
+    },
+    {
+      "description": "`external_id` recebido como número — esperado string",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.external_id",
+      "payload": {
+        "external_id": 9
+      }
+    }
+  ]
+}

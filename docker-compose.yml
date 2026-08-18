@@ -1,0 +1,206 @@
+# =============================================================================
+# JMF Intelligence Platform — ambiente de DESENVOLVIMENTO (SYSTEM_DESIGN §39)
+#
+# 6 serviços: nginx · app · queue · scheduler · mysql · redis
+#
+# app, queue e scheduler usam a MESMA imagem (jmf/app) e diferem apenas no
+# comando — verificável por digest (§39.2, critério de aceite de F1.1).
+#
+# docker-compose.prod.yml é F10.1 e NÃO existe nesta fase.
+# =============================================================================
+
+name: jmf
+
+x-app-image: &app-image
+  image: jmf/app:dev
+  build:
+    context: .
+    dockerfile: docker/app/Dockerfile
+    target: app
+
+x-app-env: &app-env
+  env_file: [.env]
+  environment:
+    DB_HOST: mysql
+    DB_PORT: "3306"
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+
+# Rotação do driver de log (§39.4.2). Sem isso a retenção de §36.4 não é
+# cumprível: o horizonte de log passaria a ser o disco, e o primeiro incidente
+# de volume derrubaria a plataforma por falta de espaço.
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-app-volumes: &app-volumes
+  volumes:
+    # Bind mount do código em dev; em produção o código é COPIADO na imagem (§39.4).
+    - .:/var/www/html
+    # vendor/ em volume NOMEADO: bind mount degrada I/O no Windows (§39.4).
+    - jmf_vendor:/var/www/html/vendor
+    # storage/ e bootstrap/cache em volume NOMEADO pelo MESMO motivo, mais um:
+    # o bind mount do Docker Desktop no Windows entrega os subdiretórios como
+    # root:root 0755, e o container roda como não-root (regra inviolável 8).
+    # São artefatos gerados — não código-fonte — e não precisam existir no host;
+    # o log da aplicação vai para stdout, não para arquivo (§33.1).
+    - jmf_storage:/var/www/html/storage
+    - jmf_bootstrap_cache:/var/www/html/bootstrap/cache
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # nginx — única porta publicada do ambiente
+  # ---------------------------------------------------------------------------
+  nginx:
+    image: jmf/nginx:dev
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${APP_HTTP_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/html:ro
+    networks: [jmf_internal]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    <<: *logging
+
+  # ---------------------------------------------------------------------------
+  # app — php-fpm
+  # ---------------------------------------------------------------------------
+  app:
+    <<: [*app-image, *app-env, *app-volumes, *logging]
+    restart: unless-stopped
+    command: ["php-fpm"]
+    networks: [jmf_internal]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck/app.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # queue — MESMA imagem, comando diferente.
+  # Filas da Foundation apenas: ingestion, default (D-15). As seis filas de
+  # ARCHITECTURE §21 são CAPABILITY e NÃO são ativadas aqui.
+  # --max-time=3600 recicla o processo de hora em hora: contorna vazamento de
+  # memória sem perder job (o worker termina o job corrente antes de sair).
+  # ---------------------------------------------------------------------------
+  queue:
+    <<: [*app-image, *app-env, *app-volumes, *logging]
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--queue=ingestion,default", "--tries=3", "--max-time=3600"]
+    networks: [jmf_internal]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck/queue.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 45s
+
+  # ---------------------------------------------------------------------------
+  # scheduler — MESMA imagem, comando diferente.
+  # Processo separado: o scheduler nunca vive dentro do processo do app.
+  # ---------------------------------------------------------------------------
+  scheduler:
+    <<: [*app-image, *app-env, *app-volumes, *logging]
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    networks: [jmf_internal]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck/scheduler.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 4
+      start_period: 90s
+
+  # ---------------------------------------------------------------------------
+  # mysql — SEMPRE em container próprio (regra inviolável 1)
+  # ---------------------------------------------------------------------------
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE:-jmf}"
+      MYSQL_USER: "${DB_USERNAME:-jmf}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD obrigatoria — defina em .env}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD obrigatoria — defina em .env}"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    ports:
+      # Em DEV a porta é publicada para inspeção; em produção só 80/443 (§39.4).
+      - "${DB_HOST_PORT:-33061}:3306"
+    volumes:
+      - jmf_mysql:/var/lib/mysql
+    networks: [jmf_internal]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    <<: *logging
+
+  # ---------------------------------------------------------------------------
+  # redis — SEMPRE em container próprio (regra inviolável 1)
+  # AOF ligado: o volume existe para não perder job enfileirado em restart,
+  # não para recuperação de desastre (§39.4.3).
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports:
+      - "${REDIS_HOST_PORT:-63791}:6379"
+    volumes:
+      - jmf_redis:/data
+    networks: [jmf_internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    <<: *logging
+
+# Dado persistente SEMPRE em volume nomeado (regra inviolável 2).
+volumes:
+  jmf_mysql:
+  jmf_redis:
+  jmf_vendor:
+  jmf_storage:
+  jmf_bootstrap_cache:
+
+networks:
+  jmf_internal:
+    driver: bridge

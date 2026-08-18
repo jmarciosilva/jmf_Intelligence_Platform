@@ -1,0 +1,35 @@
+{
+  "event": "product.updated",
+  "schema": "../v1/product.updated.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Alteração de preço de referência",
+      "payload": {
+        "external_id": "SKU-9",
+        "reference_price": "99.9000",
+        "currency": "BRL"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Somente `external_id`: nenhum campo alterado (minProperties 2)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload",
+      "payload": {
+        "external_id": "SKU-9"
+      }
+    },
+    {
+      "description": "`status` fora do enum ProductStatus (active · archived)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.status",
+      "payload": {
+        "external_id": "SKU-9",
+        "status": "inactive"
+      }
+    }
+  ]
+}

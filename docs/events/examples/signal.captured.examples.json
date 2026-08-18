@@ -1,0 +1,117 @@
+{
+  "event": "signal.captured",
+  "schema": "../v1/signal.captured.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "`value` como number — volume de busca externa capturado por conector; `source` é valor de dado, nunca classe no Core",
+      "payload": {
+        "source": "google_trends",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "search_volume",
+        "value": 1840,
+        "captured_at": "2026-08-17T03:00:00.000Z",
+        "unit": "searches_day"
+      }
+    },
+    {
+      "description": "`value` como number decimal — taxa de crescimento observada na janela",
+      "payload": {
+        "source": "google_trends",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "growth_rate",
+        "value": 12.47,
+        "captured_at": "2026-08-17T03:00:00.000Z",
+        "unit": "pct_30d"
+      }
+    },
+    {
+      "description": "`value` como string — classificação textual devolvida pela fonte, sem enum fechado na v1",
+      "payload": {
+        "source": "own_catalog",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "trend_classification",
+        "value": "rising",
+        "captured_at": "2026-08-17T03:00:00.000Z"
+      }
+    },
+    {
+      "description": "`value` como boolean — estado binário do sinal na janela observada",
+      "payload": {
+        "source": "watchlist",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "in_watchlist",
+        "value": true,
+        "captured_at": "2026-08-17T03:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `captured_at` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.captured_at",
+      "payload": {
+        "source": "google_trends",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "search_volume",
+        "value": 1840
+      }
+    },
+    {
+      "description": "`value` como object — o contrato admite apenas escalar (string · number · boolean); estrutura de provider não entra no Core",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.value",
+      "payload": {
+        "source": "google_trends",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "search_volume",
+        "value": {
+          "raw": 1840,
+          "normalized": 0.87
+        },
+        "captured_at": "2026-08-17T03:00:00.000Z"
+      }
+    },
+    {
+      "description": "`value` como array — mesma regra: escalar apenas",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.value",
+      "payload": {
+        "source": "google_trends",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "search_volume",
+        "value": [
+          1840,
+          1902
+        ],
+        "captured_at": "2026-08-17T03:00:00.000Z"
+      }
+    },
+    {
+      "description": "`value` como null — ausência de valor não é sinal; o evento não deve ser emitido",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.value",
+      "payload": {
+        "source": "google_trends",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "search_volume",
+        "value": null,
+        "captured_at": "2026-08-17T03:00:00.000Z"
+      }
+    },
+    {
+      "description": "`signal_type` vazio — string livre na v1, porém não vazia",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.signal_type",
+      "payload": {
+        "source": "google_trends",
+        "signal_key": "camiseta vermelha",
+        "signal_type": "",
+        "value": 1840,
+        "captured_at": "2026-08-17T03:00:00.000Z"
+      }
+    }
+  ]
+}

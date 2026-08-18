@@ -1,0 +1,34 @@
+{
+  "event": "transaction.updated",
+  "schema": "../v1/transaction.updated.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Confirmação de uma transação previamente pendente",
+      "payload": {
+        "external_id": "T-1001",
+        "status": "confirmed"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Somente `external_id`: nenhum campo alterado (minProperties 2)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload",
+      "payload": {
+        "external_id": "T-1001"
+      }
+    },
+    {
+      "description": "`net_amount` como número — valores monetários viajam como string decimal (§14)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.net_amount",
+      "payload": {
+        "external_id": "T-1001",
+        "net_amount": 500.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "event": "transaction.refunded",
+  "schema": "../v1/transaction.refunded.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Estorno integral de uma venda concluída",
+      "payload": {
+        "external_id": "T-2001",
+        "refunded_amount": "249.8000",
+        "currency": "BRL"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `refunded_amount` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.refunded_amount",
+      "payload": {
+        "external_id": "T-2001"
+      }
+    },
+    {
+      "description": "`refunded_amount` negativo — o padrão decimal não admite sinal",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.refunded_amount",
+      "payload": {
+        "external_id": "T-2001",
+        "refunded_amount": "-249.8000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/customer.created.json",
+  "title": "customer.created — v1",
+  "description": "Cliente criado na origem. Transcrito de SYSTEM_DESIGN.md §26.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id",
+    "type"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "type": {
+      "enum": [
+        "person",
+        "company"
+      ]
+    },
+    "lifecycle_stage": {
+      "enum": [
+        "unknown",
+        "prospect",
+        "qualified",
+        "active",
+        "recurring",
+        "dormant",
+        "lost"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 191,
+      "x-jmf-pii": true
+    },
+    "email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "email",
+      "x-jmf-pii": true
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\+[1-9]\\d{7,14}$",
+      "x-jmf-pii": true
+    },
+    "document": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 32,
+      "x-jmf-pii": true
+    },
+    "country": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{2}$"
+    },
+    "region": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 64
+    },
+    "attributes": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/transaction.updated.json",
+  "title": "transaction.updated — v1",
+  "description": "Troca econômica atualizada. Exige external_id mais o campo alterado (§26.2). Transições de status seguem a máquina de estados normativa de §7.7.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "maxLength": 191
+    },
+    "kind": {
+      "enum": [
+        "sale",
+        "service",
+        "subscription",
+        "contract",
+        "offer"
+      ]
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "confirmed",
+        "completed",
+        "cancelled",
+        "refunded"
+      ]
+    },
+    "customer_external_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 191
+    },
+    "session_external_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 191
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "gross_amount": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d{1,4})?$"
+    },
+    "discount_amount": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d{1,4})?$"
+    },
+    "net_amount": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d{1,4})?$"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_external_id",
+          "quantity",
+          "net_amount"
+        ],
+        "properties": {
+          "product_external_id": {
+            "type": "string",
+            "maxLength": 191
+          },
+          "quantity": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "discount_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "net_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          }
+        }
+      }
+    }
+  },
+  "minProperties": 2
+}

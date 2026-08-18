@@ -1,0 +1,35 @@
+{
+  "event": "customer.updated",
+  "schema": "../v1/customer.updated.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Atualização de estágio e região",
+      "payload": {
+        "external_id": "C-123",
+        "lifecycle_stage": "active",
+        "region": "SP"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Somente `external_id`: nenhum campo alterado (minProperties 2)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload",
+      "payload": {
+        "external_id": "C-123"
+      }
+    },
+    {
+      "description": "`country` com formato inválido — esperado ISO-3166-1 alfa-2 maiúsculo",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.country",
+      "payload": {
+        "external_id": "C-123",
+        "country": "Brasil"
+      }
+    }
+  ]
+}

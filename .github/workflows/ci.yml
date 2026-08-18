@@ -1,0 +1,164 @@
+name: CI
+
+# Pipeline exigido por ROADMAP F1.1: build da imagem, execução da suíte DENTRO do
+# container, lint do contrato OpenAPI e scan de segredos.
+#
+# CI ≠ CD. Não existe passo de deploy aqui: publicação de imagem e deploy são
+# F10.1 (SYSTEM_DESIGN §39.4.1).
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Scan de segredos — primeiro job, porque credencial vazada é incidente e o
+  # resto do pipeline não importa se houver uma.
+  # ---------------------------------------------------------------------------
+  secrets:
+    name: Scan de segredos (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Histórico completo: segredo removido do HEAD continua no histórico.
+          fetch-depth: 0
+
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_CONFIG: tools/ci/.gitleaks.toml
+
+  # ---------------------------------------------------------------------------
+  # Lint do contrato OpenAPI produzido em F0.5.
+  # O lint NÃO altera o contrato: erro de contrato é reportado, nunca "corrigido"
+  # para o pipeline passar.
+  # ---------------------------------------------------------------------------
+  openapi:
+    name: Lint OpenAPI (spectral)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: spectral lint
+        run: npx --yes @stoplight/spectral-cli@6 lint docs/openapi/v1.yaml --ruleset tools/ci/.spectral.yaml --fail-severity error
+
+  # ---------------------------------------------------------------------------
+  # Build da imagem + suíte de testes DENTRO do container.
+  # O artefato testado é o artefato implantado (regra inviolável 9): a suíte roda
+  # na mesma imagem que serve requisição, nunca num PHP do runner.
+  # ---------------------------------------------------------------------------
+  tests:
+    name: Build da imagem e suíte no container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build jmf/app
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/app/Dockerfile
+          target: app
+          tags: jmf/app:ci
+          load: true
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: .dockerignore é eficaz — sem .env, .git/ nem storage/logs na imagem
+        run: |
+          set -euo pipefail
+          fail=0
+          check() {
+            if docker run --rm --entrypoint sh jmf/app:ci -c "[ -e '/var/www/html/$1' ]"; then
+              echo "::error::$1 entrou na imagem — .dockerignore ineficaz"
+              fail=1
+            else
+              echo "ok: $1 fora da imagem"
+            fi
+          }
+          check .env
+          check .git
+          check tests
+          check docs
+          if [ "$(docker run --rm --entrypoint sh jmf/app:ci -c 'ls -A /var/www/html/storage/logs | wc -l')" != "0" ]; then
+            echo "::error::storage/logs não está vazio na imagem"
+            fail=1
+          else
+            echo "ok: storage/logs vazio na imagem"
+          fi
+          exit $fail
+
+      - name: Container roda como não-root
+        run: |
+          set -euo pipefail
+          uid="$(docker run --rm --entrypoint id jmf/app:ci -u)"
+          echo "uid=$uid"
+          test "$uid" != "0" || { echo "::error::container roda como root"; exit 1; }
+
+      - name: Sobe o ambiente
+        run: |
+          cp .env.example .env
+          sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=ci_only_not_a_secret/" .env
+          sed -i "s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=ci_only_not_a_secret/" .env
+          key="base64:$(head -c 32 /dev/urandom | base64)"
+          sed -i "s|^APP_KEY=.*|APP_KEY=${key}|" .env
+          docker compose up -d --wait --wait-timeout 300
+
+      - name: Os 6 serviços estão healthy
+        run: |
+          set -euo pipefail
+          docker compose ps
+          healthy="$(docker compose ps --format '{{.Status}}' | grep -c healthy)"
+          echo "healthy=$healthy"
+          test "$healthy" -eq 6 || { echo "::error::esperados 6 serviços healthy, obtidos $healthy"; exit 1; }
+
+      - name: app, queue e scheduler usam a MESMA imagem
+        run: |
+          set -euo pipefail
+          a="$(docker inspect --format '{{.Image}}' "$(docker compose ps -q app)")"
+          q="$(docker inspect --format '{{.Image}}' "$(docker compose ps -q queue)")"
+          s="$(docker inspect --format '{{.Image}}' "$(docker compose ps -q scheduler)")"
+          echo "app=$a"; echo "queue=$q"; echo "scheduler=$s"
+          test "$a" = "$q" && test "$q" = "$s" || { echo "::error::digests divergentes"; exit 1; }
+
+      - name: Suíte de testes DENTRO do container
+        run: |
+          docker compose exec -T app composer install --no-interaction --no-progress
+          docker compose exec -T app php artisan test
+
+      - name: /health/ready responde 503 sem MySQL e 200 quando ele volta
+        run: |
+          set -euo pipefail
+          code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:${APP_HTTP_PORT:-8080}/health/ready"; }
+          test "$(code)" = "200" || { echo "::error::ready deveria ser 200 com tudo no ar"; exit 1; }
+          docker compose stop mysql
+          sleep 8
+          test "$(code)" = "503" || { echo "::error::ready deveria ser 503 sem MySQL"; exit 1; }
+          docker compose start mysql
+          for _ in $(seq 1 40); do sleep 3; [ "$(code)" = "200" ] && break; done
+          test "$(code)" = "200" || { echo "::error::ready não voltou a 200"; exit 1; }
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Derruba o ambiente
+        if: always()
+        run: docker compose down -v

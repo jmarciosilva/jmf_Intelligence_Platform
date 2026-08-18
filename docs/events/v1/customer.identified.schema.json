@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/customer.identified.json",
+  "title": "customer.identified — v1",
+  "description": "Chaves de identidade declaradas pela origem, insumo da resolução de identidade (F2.9). Os valores são PII e são selados antes da persistência (§7.4.1); a plataforma indexa apenas o HMAC com sal do tenant (§7.5.2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id",
+    "identity_keys"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "identity_keys": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key_type",
+          "value"
+        ],
+        "properties": {
+          "key_type": {
+            "enum": [
+              "email",
+              "phone",
+              "document"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 191,
+            "x-jmf-pii": true
+          }
+        }
+      }
+    }
+  }
+}

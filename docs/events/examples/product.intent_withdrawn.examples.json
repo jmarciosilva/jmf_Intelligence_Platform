@@ -1,0 +1,34 @@
+{
+  "event": "product.intent_withdrawn",
+  "schema": "../v1/product.intent_withdrawn.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Item removido do carrinho na origem",
+      "payload": {
+        "product_external_id": "SKU-9",
+        "intent_type": "cart_added"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `intent_type` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.intent_type",
+      "payload": {
+        "product_external_id": "SKU-9"
+      }
+    },
+    {
+      "description": "`intent_type` fora do enum IntentType",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.intent_type",
+      "payload": {
+        "product_external_id": "SKU-9",
+        "intent_type": "removed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/catalog.searched.json",
+  "title": "catalog.searched — v1",
+  "description": "Busca sobre o catálogo do tenant (D-13). O sujeito é o CATÁLOGO, não um produto específico — por isso não existe product_external_id neste payload e subject.external_id é opcional no envelope. Transcrito de SYSTEM_DESIGN.md §26.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query",
+    "results_count"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "x-jmf-pii": true
+    },
+    "results_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "category_external_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 191
+    },
+    "filters_applied": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20
+    }
+  }
+}

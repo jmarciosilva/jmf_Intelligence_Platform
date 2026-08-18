@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/transaction.refunded.json",
+  "title": "transaction.refunded — v1",
+  "description": "Estorno de uma troca econômica concluída. Único destino permitido a partir de completed na máquina de estados (§7.7).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id",
+    "refunded_amount"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "maxLength": 191
+    },
+    "refunded_amount": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d{1,4})?$"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

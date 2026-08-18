@@ -1,0 +1,57 @@
+{
+  "event": "customer.created",
+  "schema": "../v1/customer.created.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Pessoa física com PII completa e estágio declarado",
+      "payload": {
+        "external_id": "C-123",
+        "type": "person",
+        "lifecycle_stage": "prospect",
+        "name": "Maria Souza",
+        "email": "maria@example.com",
+        "phone": "+5511999998888",
+        "country": "BR",
+        "region": "SP"
+      }
+    },
+    {
+      "description": "Pessoa jurídica mínima, sem PII",
+      "payload": {
+        "external_id": "C-900",
+        "type": "company"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `type` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.type",
+      "payload": {
+        "external_id": "C-123"
+      }
+    },
+    {
+      "description": "`type` fora do enum CustomerType (person · company)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.type",
+      "payload": {
+        "external_id": "C-123",
+        "type": "individual"
+      }
+    },
+    {
+      "description": "`lifecycle_stage` fora do enum LifecycleStage",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.lifecycle_stage",
+      "payload": {
+        "external_id": "C-123",
+        "type": "person",
+        "lifecycle_stage": "lead"
+      }
+    }
+  ]
+}

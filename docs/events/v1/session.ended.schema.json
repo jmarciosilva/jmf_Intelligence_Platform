@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/session.ended.json",
+  "title": "session.ended — v1",
+  "description": "Encerramento do agrupamento comportamental. event_count é mantido pela plataforma por incremento atômico e não é enviado pelo produtor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "session_external_id",
+    "ended_at"
+  ],
+  "properties": {
+    "session_external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

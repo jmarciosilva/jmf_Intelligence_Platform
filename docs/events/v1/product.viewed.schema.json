@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/product.viewed.json",
+  "title": "product.viewed — v1",
+  "description": "Visualização de um produto. O agrupamento comportamental viaja em context.session_id do envelope, não no payload.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_external_id"
+  ],
+  "properties": {
+    "product_external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    }
+  }
+}

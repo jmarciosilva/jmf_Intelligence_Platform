@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/transaction.cancelled.json",
+  "title": "transaction.cancelled — v1",
+  "description": "Troca econômica cancelada. cancellation_reason é texto livre normalizado por tenant — é ele que absorve recusa de proposta e falta em atendimento (no_show) sem que o Core aprenda vocabulário de setor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id",
+    "cancellation_reason"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "maxLength": 191
+    },
+    "cancellation_reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

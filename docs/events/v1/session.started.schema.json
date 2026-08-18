@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/session.started.json",
+  "title": "session.started — v1",
+  "description": "Início do agrupamento comportamental. Neutro de setor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "session_external_id",
+    "started_at"
+  ],
+  "properties": {
+    "session_external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

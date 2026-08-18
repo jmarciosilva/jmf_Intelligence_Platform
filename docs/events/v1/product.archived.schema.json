@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/product.archived.json",
+  "title": "product.archived — v1",
+  "description": "Item ofertável arquivado na origem (ProductStatus: archived).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    }
+  }
+}

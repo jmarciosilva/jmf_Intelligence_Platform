@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/product.intent_withdrawn.json",
+  "title": "product.intent_withdrawn — v1",
+  "description": "Retirada de um sinal de interesse previamente emitido.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_external_id",
+    "intent_type"
+  ],
+  "properties": {
+    "product_external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "intent_type": {
+      "enum": [
+        "saved",
+        "cart_added",
+        "checkout_started",
+        "quote_requested",
+        "contact_requested"
+      ]
+    }
+  }
+}

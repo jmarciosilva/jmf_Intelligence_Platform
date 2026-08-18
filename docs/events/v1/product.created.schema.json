@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/product.created.json",
+  "title": "product.created — v1",
+  "description": "Item ofertável criado na origem: bem, serviço, plano, contrato ou procedimento.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id",
+    "type",
+    "name"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "type": {
+      "enum": [
+        "good",
+        "service",
+        "plan",
+        "contract",
+        "procedure"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "status": {
+      "enum": [
+        "active",
+        "archived"
+      ]
+    },
+    "brand": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "category_external_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 191
+    },
+    "reference_price": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{3}$"
+    },
+    "attributes": {
+      "type": "object"
+    }
+  }
+}

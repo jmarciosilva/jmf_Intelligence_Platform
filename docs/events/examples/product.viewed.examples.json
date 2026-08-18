@@ -1,0 +1,31 @@
+{
+  "event": "product.viewed",
+  "schema": "../v1/product.viewed.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Visualização de produto; a sessão viaja em context.session_id do envelope",
+      "payload": {
+        "product_external_id": "SKU-9"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `product_external_id` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.product_external_id",
+      "payload": {}
+    },
+    {
+      "description": "Campo desconhecido `session_id` no payload — o agrupamento comportamental pertence a context.session_id do envelope",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.session_id",
+      "payload": {
+        "product_external_id": "SKU-9",
+        "session_id": "s_88a4"
+      }
+    }
+  ]
+}

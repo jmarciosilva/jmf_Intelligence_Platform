@@ -1,0 +1,68 @@
+{
+  "event": "product.intent_signaled",
+  "schema": "../v1/product.intent_signaled.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Item adicionado ao carrinho na origem → intent_type cart_added, força 4 (D-10: `cart_added` é dado; `cart` como estrutura continua proibido)",
+      "payload": {
+        "product_external_id": "SKU-9",
+        "intent_type": "cart_added",
+        "intent_strength": 4,
+        "quantity": 2,
+        "unit_amount": "129.9000",
+        "currency": "BRL"
+      }
+    },
+    {
+      "description": "Pedido de cotação → intent_type quote_requested, força 3",
+      "payload": {
+        "product_external_id": "SRV-1",
+        "intent_type": "quote_requested",
+        "intent_strength": 3
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "`intent_strength` acima da faixa canônica 1–5",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.intent_strength",
+      "payload": {
+        "product_external_id": "SKU-9",
+        "intent_type": "saved",
+        "intent_strength": 7
+      }
+    },
+    {
+      "description": "`intent_strength` abaixo da faixa canônica 1–5",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.intent_strength",
+      "payload": {
+        "product_external_id": "SKU-9",
+        "intent_type": "saved",
+        "intent_strength": 0
+      }
+    },
+    {
+      "description": "`intent_type` usa vocabulário de setor fora do enum IntentType",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.intent_type",
+      "payload": {
+        "product_external_id": "SKU-9",
+        "intent_type": "wishlist_added",
+        "intent_strength": 2
+      }
+    },
+    {
+      "description": "Campo obrigatório `intent_strength` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.intent_strength",
+      "payload": {
+        "product_external_id": "SKU-9",
+        "intent_type": "saved"
+      }
+    }
+  ]
+}

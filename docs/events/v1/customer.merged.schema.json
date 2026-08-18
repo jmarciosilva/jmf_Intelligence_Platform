@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/customer.merged.json",
+  "title": "customer.merged — v1",
+  "description": "Unificação de dois clientes sob o mesmo perfil canônico. Nenhuma unificação atravessa tenant (F2.9, invariante testada).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "primary_external_id",
+    "merged_external_id",
+    "rule"
+  ],
+  "properties": {
+    "primary_external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "merged_external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "rule": {
+      "enum": [
+        "email",
+        "document",
+        "manual"
+      ]
+    }
+  }
+}

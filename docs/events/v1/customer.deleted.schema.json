@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/customer.deleted.json",
+  "title": "customer.deleted — v1",
+  "description": "Exclusão do cliente na origem. O tratamento na plataforma é anonimização, preservando agregados sem PII (§31, F10.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    }
+  }
+}

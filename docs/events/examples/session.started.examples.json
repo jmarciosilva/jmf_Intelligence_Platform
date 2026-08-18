@@ -1,0 +1,34 @@
+{
+  "event": "session.started",
+  "schema": "../v1/session.started.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Sessão web iniciada",
+      "payload": {
+        "session_external_id": "s_88a4",
+        "started_at": "2026-08-17T14:00:00.000Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `started_at` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.started_at",
+      "payload": {
+        "session_external_id": "s_88a4"
+      }
+    },
+    {
+      "description": "`started_at` fora do formato ISO-8601 date-time",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.started_at",
+      "payload": {
+        "session_external_id": "s_88a4",
+        "started_at": "17/08/2026 14:00"
+      }
+    }
+  ]
+}

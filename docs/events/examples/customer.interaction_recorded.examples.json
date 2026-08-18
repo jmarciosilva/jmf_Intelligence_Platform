@@ -1,0 +1,58 @@
+{
+  "event": "customer.interaction_recorded",
+  "schema": "../v1/customer.interaction_recorded.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Ligação de saída com duração e desfecho",
+      "payload": {
+        "external_id": "C-123",
+        "interaction_external_id": "I-77",
+        "channel": "call",
+        "direction": "outbound",
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "duration_seconds": 320,
+        "outcome": "answered"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `direction` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.direction",
+      "payload": {
+        "external_id": "C-123",
+        "interaction_external_id": "I-77",
+        "channel": "call",
+        "occurred_at": "2026-08-17T14:03:22.481Z"
+      }
+    },
+    {
+      "description": "`channel` fora do enum InteractionChannel",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.channel",
+      "payload": {
+        "external_id": "C-123",
+        "interaction_external_id": "I-77",
+        "channel": "whatsapp",
+        "direction": "inbound",
+        "occurred_at": "2026-08-17T14:03:22.481Z"
+      }
+    },
+    {
+      "description": "`duration_seconds` recebido como string — esperado inteiro",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.duration_seconds",
+      "payload": {
+        "external_id": "C-123",
+        "interaction_external_id": "I-77",
+        "channel": "call",
+        "direction": "inbound",
+        "occurred_at": "2026-08-17T14:03:22.481Z",
+        "duration_seconds": "320"
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jmf.local/events/v1/product.updated.json",
+  "title": "product.updated — v1",
+  "description": "Item ofertável atualizado. Exige external_id mais ao menos um campo alterado (§26.2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "external_id"
+  ],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 191
+    },
+    "type": {
+      "enum": [
+        "good",
+        "service",
+        "plan",
+        "contract",
+        "procedure"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "status": {
+      "enum": [
+        "active",
+        "archived"
+      ]
+    },
+    "brand": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "category_external_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 191
+    },
+    "reference_price": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{3}$"
+    },
+    "attributes": {
+      "type": "object"
+    }
+  },
+  "minProperties": 2
+}

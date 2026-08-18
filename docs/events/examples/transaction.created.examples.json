@@ -1,0 +1,69 @@
+{
+  "event": "transaction.created",
+  "schema": "../v1/transaction.created.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Oferta pendente — é assim que uma proposta chega ao canônico (§18.5)",
+      "payload": {
+        "external_id": "T-1001",
+        "kind": "offer",
+        "status": "pending",
+        "customer_external_id": "C-123",
+        "occurred_at": "2026-08-17T14:00:00.000Z",
+        "gross_amount": "500.0000",
+        "net_amount": "500.0000",
+        "currency": "BRL"
+      }
+    },
+    {
+      "description": "Compromisso de serviço pendente — é assim que um agendamento chega ao canônico",
+      "payload": {
+        "external_id": "T-1002",
+        "kind": "service",
+        "status": "pending",
+        "customer_external_id": "C-456",
+        "occurred_at": "2026-08-20T13:00:00.000Z",
+        "currency": "BRL"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `status` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.status",
+      "payload": {
+        "external_id": "T-1001",
+        "kind": "offer",
+        "currency": "BRL",
+        "occurred_at": "2026-08-17T14:00:00.000Z"
+      }
+    },
+    {
+      "description": "`kind` fora do enum TransactionKind",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.kind",
+      "payload": {
+        "external_id": "T-1001",
+        "kind": "proposal",
+        "status": "pending",
+        "currency": "BRL",
+        "occurred_at": "2026-08-17T14:00:00.000Z"
+      }
+    },
+    {
+      "description": "`status` fora do enum TransactionStatus",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.status",
+      "payload": {
+        "external_id": "T-1001",
+        "kind": "offer",
+        "status": "aguardando",
+        "currency": "BRL",
+        "occurred_at": "2026-08-17T14:00:00.000Z"
+      }
+    }
+  ]
+}

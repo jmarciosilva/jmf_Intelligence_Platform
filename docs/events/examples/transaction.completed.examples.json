@@ -1,0 +1,86 @@
+{
+  "event": "transaction.completed",
+  "schema": "../v1/transaction.completed.schema.json",
+  "schema_version": 1,
+  "note": "Os objetos abaixo são o conteúdo de `payload` do envelope. Casos de envelope (unknown_event, unsupported_schema_version, subject) ficam em envelope.examples.json.",
+  "valid": [
+    {
+      "description": "Venda concluída com itens — é assim que um `purchase` da vertical piloto chega",
+      "payload": {
+        "external_id": "T-2001",
+        "kind": "sale",
+        "customer_external_id": "C-123",
+        "session_external_id": "s_88a4",
+        "occurred_at": "2026-08-17T14:10:00.000Z",
+        "gross_amount": "259.8000",
+        "discount_amount": "10.0000",
+        "net_amount": "249.8000",
+        "currency": "BRL",
+        "items": [
+          {
+            "product_external_id": "SKU-9",
+            "quantity": 2,
+            "unit_amount": "129.9000",
+            "discount_amount": "10.0000",
+            "net_amount": "249.8000"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Proposta aceita — kind offer concluída, sem itens (§18.5)",
+      "payload": {
+        "external_id": "T-1001",
+        "kind": "offer",
+        "occurred_at": "2026-08-18T09:00:00.000Z",
+        "net_amount": "500.0000",
+        "currency": "BRL"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Campo obrigatório `net_amount` ausente",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.net_amount",
+      "payload": {
+        "external_id": "T-2001",
+        "kind": "sale",
+        "currency": "BRL",
+        "occurred_at": "2026-08-17T14:10:00.000Z"
+      }
+    },
+    {
+      "description": "`items[0].quantity` igual a zero — exclusiveMinimum 0",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.items[0].quantity",
+      "payload": {
+        "external_id": "T-2001",
+        "kind": "sale",
+        "currency": "BRL",
+        "occurred_at": "2026-08-17T14:10:00.000Z",
+        "net_amount": "0.0000",
+        "items": [
+          {
+            "product_external_id": "SKU-9",
+            "quantity": 0,
+            "net_amount": "0.0000"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Campo desconhecido `payment_method` — additionalProperties: false; meio de pagamento é dado operacional e não é ingerido (§1.8)",
+      "expected_error": "invalid_payload",
+      "expected_field": "payload.payment_method",
+      "payload": {
+        "external_id": "T-2001",
+        "kind": "sale",
+        "currency": "BRL",
+        "occurred_at": "2026-08-17T14:10:00.000Z",
+        "net_amount": "249.8000",
+        "payment_method": "pix"
+      }
+    }
+  ]
+}
