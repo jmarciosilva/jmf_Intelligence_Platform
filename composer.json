@@ -44,7 +44,7 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
-        "architecture": "deptrac analyze",
+        "architecture": "deptrac analyze --no-cache",
         "lint": "pint",
         "lint:check": "pint --test",
         "analyse": "phpstan analyse",
