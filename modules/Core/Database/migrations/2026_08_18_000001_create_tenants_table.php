@@ -15,7 +15,13 @@ return new class extends Migration
             $table->string('name', 191);
             $table->string('status', 32)->default('active')->index();
             $table->json('settings');
-            $table->binary('identity_salt');
+            // Guarda o envelope CIFRADO do sal, não o sal (SYSTEM_DESIGN §7.1).
+            // O envelope autenticado do Laravel para 32 bytes crus ocupa 256
+            // caracteres, e por isso os VARBINARY(255) originalmente escritos em
+            // §7.1 eram incompatíveis com o "cifrado" da mesma linha. 512 acomoda
+            // o envelope atual com folga para a troca de cifra prevista em §35.3.
+            // Decisão D-26 no ROADMAP; §7.1 já reflete este tipo.
+            $table->binary('identity_salt', 512);
             $table->unsignedSmallInteger('event_retention_days')->default(180);
             $table->dateTime('created_at', precision: 3);
             $table->dateTime('updated_at', precision: 3);

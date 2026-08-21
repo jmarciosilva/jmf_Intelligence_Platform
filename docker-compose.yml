@@ -40,9 +40,13 @@ x-app-volumes: &app-volumes
   volumes:
     # Bind mount do código em dev; em produção o código é COPIADO na imagem (§39.4).
     - .:/var/www/html
-    # vendor/ em volume NOMEADO: bind mount degrada I/O no Windows (§39.4).
-    - jmf_vendor:/var/www/html/vendor
-    # storage/ e bootstrap/cache em volume NOMEADO pelo MESMO motivo, mais um:
+    # vendor/ NÃO é montado aqui: ele já vem COPIADO dentro da imagem jmf/app.
+    # app, queue e scheduler sobem juntos a partir da MESMA imagem; um volume
+    # nomeado de vendor faz os três disputarem a população inicial do volume e
+    # o startup falha com "failed to mkdir .../vendor/<pacote>: file exists".
+    # A otimização de I/O do bind mount Windows vive em docker-compose.override.yml
+    # e só se aplica a DEV — o CI usa `-f docker-compose.yml` para não carregá-la.
+    # storage/ e bootstrap/cache em volume NOMEADO pelo seguinte motivo:
     # o bind mount do Docker Desktop no Windows entrega os subdiretórios como
     # root:root 0755, e o container roda como não-root (regra inviolável 8).
     # São artefatos gerados — não código-fonte — e não precisam existir no host;
@@ -114,6 +118,13 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      # `app` primeiro, e so depois queue e scheduler (F1.3.1). Os tres sobem da
+      # MESMA imagem e compartilham os volumes nomeados de storage e
+      # bootstrap/cache; partindo juntos, disputavam a populacao inicial do
+      # volume e o start morria com "failed to mkdir ...: file exists".
+      # Serializar o start elimina a corrida sem abrir mao dos volumes.
+      app:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "/usr/local/bin/healthcheck/queue.sh"]
       interval: 15s
@@ -134,6 +145,9 @@ services:
       mysql:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      # Mesma razao do servico `queue` acima.
+      app:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "/usr/local/bin/healthcheck/scheduler.sh"]
@@ -162,6 +176,9 @@ services:
       - "${DB_HOST_PORT:-33061}:3306"
     volumes:
       - jmf_mysql:/var/lib/mysql
+      # Roda UMA vez, na inicializacao do datadir: cria o banco `jmf_testing`
+      # usado pela suite. A suite nunca toca no banco de desenvolvimento.
+      - ./docker/mysql/initdb:/docker-entrypoint-initdb.d:ro
     networks: [jmf_internal]
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
@@ -197,7 +214,6 @@ services:
 volumes:
   jmf_mysql:
   jmf_redis:
-  jmf_vendor:
   jmf_storage:
   jmf_bootstrap_cache:
 

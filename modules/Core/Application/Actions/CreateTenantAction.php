@@ -20,13 +20,16 @@ class CreateTenantAction
 
         return DB::transaction(function () use ($slug, $name, $settings) {
             $uuid = Str::uuid();
+            // `identity_salt` não aparece aqui de propósito: é material
+            // criptográfico, não campo de entrada. O model o gera no `creating`,
+            // fora do mass assignment, para que nenhum caminho de criação possa
+            // produzir um tenant sem sal nem aceitar um sal vindo de fora.
             $tenant = Tenant::create([
                 'uuid' => $uuid,
                 'slug' => $slug,
                 'name' => $name,
                 'status' => TenantStatus::Active,
                 'settings' => array_merge($this->defaultSettings(), $settings),
-                'identity_salt' => random_bytes(255),
                 'event_retention_days' => 180,
             ]);
 

@@ -26,6 +26,7 @@ jobs:
   # ---------------------------------------------------------------------------
   secrets:
     name: Scan de segredos (gitleaks)
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +45,7 @@ jobs:
   # ---------------------------------------------------------------------------
   architecture:
     name: Testes de arquitetura
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -69,41 +71,36 @@ jobs:
           sed -i "s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=ci_only_not_a_secret/" .env
           key="base64:$(head -c 32 /dev/urandom | base64)"
           sed -i "s|^APP_KEY=.*|APP_KEY=${key}|" .env
-          docker compose up -d --wait --wait-timeout 300
+          docker compose -f docker-compose.yml up -d --wait --wait-timeout 300
 
-      - name: Testes de estrutura modular
-        run: |
-          docker compose exec -T app composer install --no-interaction --no-progress
-          docker compose exec -T app ./vendor/bin/phpunit tests/Architecture/ModuleStructureTest.php
+      - name: Instala dependências
+        run: docker compose -f docker-compose.yml exec -T app composer install --no-interaction --no-progress
 
-      - name: Teste de léxico do Core
-        run: docker compose exec -T app ./vendor/bin/phpunit tests/Architecture/CoreLexicalTest.php
-
-      - name: Teste de pureza do Domain
-        run: docker compose exec -T app ./vendor/bin/phpunit tests/Architecture/DomainPurityTest.php
-
-      - name: Teste de barreiras arquiteturais
-        run: docker compose exec -T app ./vendor/bin/phpunit tests/Architecture/ArchitectureBarrierTest.php
+      # Suite inteira de arquitetura por NOME, nunca por lista de arquivos.
+      # Enumerar arquivos aqui significava que um teste de arquitetura novo nao
+      # rodava ate alguem lembrar de editar este workflow (corrigido na F1.3.1).
+      - name: Testes de arquitetura
+        run: docker compose -f docker-compose.yml exec -T app php artisan test --testsuite=Architecture
 
       - name: Análise de dependências (Deptrac)
-        run: docker compose exec -T app composer architecture
+        run: docker compose -f docker-compose.yml exec -T app composer architecture
 
       - name: Análise estática (PHPStan)
-        run: docker compose exec -T app composer analyse
+        run: docker compose -f docker-compose.yml exec -T app composer analyse
 
       - name: Verificação de estilo (Pint)
-        run: docker compose exec -T app composer lint:check
+        run: docker compose -f docker-compose.yml exec -T app composer lint:check
 
       - name: Verificação de modernização (Rector)
-        run: docker compose exec -T app composer rector
+        run: docker compose -f docker-compose.yml exec -T app composer rector
 
       - name: Logs em caso de falha
         if: failure()
-        run: docker compose logs --tail=100
+        run: docker compose -f docker-compose.yml logs --tail=100
 
       - name: Derruba o ambiente
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml down -v
 
   # ---------------------------------------------------------------------------
   # Lint do contrato OpenAPI produzido em F0.5.
@@ -112,6 +109,7 @@ jobs:
   # ---------------------------------------------------------------------------
   openapi:
     name: Lint OpenAPI (spectral)
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -130,6 +128,7 @@ jobs:
   # ---------------------------------------------------------------------------
   tests:
     name: Build da imagem e suíte no container
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -186,46 +185,61 @@ jobs:
           sed -i "s/^DB_ROOT_PASSWORD=.*/DB_ROOT_PASSWORD=ci_only_not_a_secret/" .env
           key="base64:$(head -c 32 /dev/urandom | base64)"
           sed -i "s|^APP_KEY=.*|APP_KEY=${key}|" .env
-          docker compose up -d --wait --wait-timeout 300
+          docker compose -f docker-compose.yml up -d --wait --wait-timeout 300
 
       - name: Os 6 serviços estão healthy
         run: |
           set -euo pipefail
-          docker compose ps
-          healthy="$(docker compose ps --format '{{.Status}}' | grep -c healthy)"
+          docker compose -f docker-compose.yml ps
+          healthy="$(docker compose -f docker-compose.yml ps --format '{{.Status}}' | grep -c healthy)"
           echo "healthy=$healthy"
           test "$healthy" -eq 6 || { echo "::error::esperados 6 serviços healthy, obtidos $healthy"; exit 1; }
 
       - name: app, queue e scheduler usam a MESMA imagem
         run: |
           set -euo pipefail
-          a="$(docker inspect --format '{{.Image}}' "$(docker compose ps -q app)")"
-          q="$(docker inspect --format '{{.Image}}' "$(docker compose ps -q queue)")"
-          s="$(docker inspect --format '{{.Image}}' "$(docker compose ps -q scheduler)")"
+          a="$(docker inspect --format '{{.Image}}' "$(docker compose -f docker-compose.yml ps -q app)")"
+          q="$(docker inspect --format '{{.Image}}' "$(docker compose -f docker-compose.yml ps -q queue)")"
+          s="$(docker inspect --format '{{.Image}}' "$(docker compose -f docker-compose.yml ps -q scheduler)")"
           echo "app=$a"; echo "queue=$q"; echo "scheduler=$s"
           test "$a" = "$q" && test "$q" = "$s" || { echo "::error::digests divergentes"; exit 1; }
 
-      - name: Suíte de testes DENTRO do container
+      - name: Instala dependências
+        run: docker compose -f docker-compose.yml exec -T app composer install --no-interaction --no-progress
+
+      # Regressão da F1.3: a migration do módulo Core existia no disco e era
+      # invisível para o migrate, porque nenhum provider registrava o caminho.
+      # O ambiente aqui é sempre novo — se a descoberta quebrar, quebra aqui.
+      - name: Migrations modulares são descobertas em ambiente novo
         run: |
-          docker compose exec -T app composer install --no-interaction --no-progress
-          docker compose exec -T app php artisan test
+          set -euo pipefail
+          docker compose -f docker-compose.yml exec -T app php artisan migrate:fresh --force
+          status="$(docker compose -f docker-compose.yml exec -T app php artisan migrate:status)"
+          echo "$status"
+          echo "$status" | grep -q "create_tenants_table" \
+            || { echo "::error::a migration de tenants nao foi descoberta pelo migrate"; exit 1; }
+          echo "$status" | grep "create_tenants_table" | grep -q "Ran" \
+            || { echo "::error::a migration de tenants nao foi aplicada"; exit 1; }
+
+      - name: Suíte de testes DENTRO do container
+        run: docker compose -f docker-compose.yml exec -T app php artisan test
 
       - name: /health/ready responde 503 sem MySQL e 200 quando ele volta
         run: |
           set -euo pipefail
           code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:${APP_HTTP_PORT:-8080}/health/ready"; }
           test "$(code)" = "200" || { echo "::error::ready deveria ser 200 com tudo no ar"; exit 1; }
-          docker compose stop mysql
+          docker compose -f docker-compose.yml stop mysql
           sleep 8
           test "$(code)" = "503" || { echo "::error::ready deveria ser 503 sem MySQL"; exit 1; }
-          docker compose start mysql
+          docker compose -f docker-compose.yml start mysql
           for _ in $(seq 1 40); do sleep 3; [ "$(code)" = "200" ] && break; done
           test "$(code)" = "200" || { echo "::error::ready não voltou a 200"; exit 1; }
 
       - name: Logs em caso de falha
         if: failure()
-        run: docker compose logs --tail=100
+        run: docker compose -f docker-compose.yml logs --tail=100
 
       - name: Derruba o ambiente
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml down -v

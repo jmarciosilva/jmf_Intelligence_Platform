@@ -35,7 +35,7 @@ flowchart TB
 
 | Volume | Conteúdo | Perder apaga o quê |
 |---|---|---|
-| `jmf_mysql` | Datadir do MySQL | **O banco.** Só remova deliberadamente. |
+| `jmf_mysql` | Datadir do MySQL | **O banco.** Só remova deliberadamente. Contém `jmf` (desenvolvimento) e `jmf_testing` (suíte). |
 | `jmf_redis` | AOF do Redis | Cache e fila. Reconstruíveis — o AOF existe para não perder job em restart, não para recuperação de desastre. |
 | `jmf_vendor` | `vendor/` | Nada permanente. `composer install` recria. |
 | `jmf_storage` | `storage/` | Nada permanente em F1.1. Log da aplicação vai para stdout. |
@@ -47,6 +47,12 @@ flowchart TB
 2. o bind mount do Docker Desktop no Windows entrega os subdiretórios como `root:root 0755`, e o container roda como **não-root** (regra inviolável 8) — sem volume nomeado, o Laravel não consegue escrever em `bootstrap/cache` e o container morre no boot.
 
 São artefatos **gerados**, não código-fonte: não precisam existir no host.
+
+**Por que `queue` e `scheduler` esperam `app` ficar healthy** — os três sobem da **mesma** imagem e
+compartilham `jmf_storage` e `jmf_bootstrap_cache`. Partindo simultaneamente, disputavam a população
+inicial do volume e a subida morria com `failed to mkdir .../storage/framework: file exists`. Era uma
+corrida, então falhava de forma intermitente — inclusive no CI. Serializar o start pelo
+`depends_on: app: condition: service_healthy` elimina a disputa sem abrir mão dos volumes (F1.3.1).
 
 ```bash
 docker volume ls | grep jmf
@@ -145,11 +151,42 @@ Use quando o datadir do MySQL estiver corrompido ou quando quiser um ambiente vi
 
 ### 4.5 Migrations
 
-Nunca automáticas (regra inviolável 12).
+Nunca automáticas (regra inviolável 12) — mas **descobertas** automaticamente.
 
 ```bash
 docker compose exec app php artisan migrate
 docker compose exec app php artisan migrate:status
+```
+
+Migrations de módulo vivem em `modules/<Modulo>/Database/migrations/` e só são enxergadas pelo
+`migrate` porque o ServiceProvider do módulo as registra:
+
+```php
+public function boot(): void
+{
+    $this->loadMigrationsFrom(__DIR__.'/Database/migrations');
+}
+```
+
+**Esquecer essa linha faz a migration existir no disco e ser invisível** — foi exatamente a falha
+que a F1.3.1 corrigiu. `tests/Feature/Tenancy/ModuleMigrationDiscoveryTest.php` reprova qualquer
+módulo com `Database/migrations` cujo provider não a registre; ao criar um módulo novo, registre o
+caminho antes mesmo de existir a primeira migration.
+
+### 4.5.1 Banco dedicado da suíte de testes
+
+A suíte roda contra **`jmf_testing`**, nunca contra `jmf`. `RefreshDatabase` executa `migrate:fresh`,
+que derruba todas as tabelas do banco em que roda — apontá-lo para o banco de trabalho destruiria o
+ambiente a cada execução.
+
+O banco é criado por `docker/mysql/initdb/01-create-test-database.sh`, que o MySQL executa **uma
+vez**, na inicialização do datadir. Se o volume `jmf_mysql` foi criado antes da F1.3.1, o banco não
+existe e a suíte falha com `Access denied ... to database 'jmf_testing'`. A correção é recriar o
+volume:
+
+```bash
+docker compose down -v
+docker compose up -d --wait
 ```
 
 ### 4.6 Inspecionar a imagem construída

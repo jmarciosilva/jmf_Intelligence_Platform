@@ -2,7 +2,7 @@
 
 Plataforma genérica de inteligência de dados. Recebe eventos canônicos de aplicações independentes, interpreta comportamento, produz oportunidades explicáveis e mede se a previsão estava correta.
 
-**Estado atual:** Fase 0 (definição de produto) concluída · **F1.1** (ambiente Docker e esqueleto Laravel 12) concluída. Não existe código de domínio ainda — apenas a fundação executável.
+**Estado atual:** Fase 0 (definição de produto) concluída · **F1.1** (ambiente Docker e esqueleto Laravel 12), **F1.2** (estrutura modular e testes de arquitetura), **F1.3** (Tenant e TenantContext) e **F1.3.1** (hardening multi-tenant) concluídas. A fundação de isolamento existe e é verificada; o primeiro domínio de negócio começa em F1.4.
 
 | Documento | O que define |
 |---|---|
@@ -199,6 +199,8 @@ Nenhum dos dois devolve dado sensível — sem versão, sem hostname, sem detalh
 | Porta `8080` ocupada | Outro serviço no host | Ajuste `APP_HTTP_PORT` no `.env`. |
 | Alteração de código sem efeito | Cache de config | Em dev não há `config:cache`; se você o gerou, `docker compose exec app php artisan config:clear`. |
 | Lentidão de I/O | Bind mount no Windows | `vendor/`, `storage/` e `bootstrap/cache` já são volumes nomeados por isso. |
+| `Access denied ... to database 'jmf_testing'` ao rodar a suíte | Volume do MySQL criado antes da F1.3.1 | O banco de teste é criado por um script de init que roda **uma vez**, na inicialização do datadir. `docker compose down -v && docker compose up -d --wait`. |
+| `tenants doesn't exist` | Migrations não aplicadas | `docker compose exec app php artisan migrate`. As migrations dos módulos são descobertas automaticamente pelos ServiceProviders. |
 | `class not found` após instalar pacote | Autoload desatualizado | `docker compose exec app composer dump-autoload`. |
 
 Diagnóstico mais profundo, incluindo reconstrução do ambiente: [`docs/runbooks/local-environment.md`](docs/runbooks/local-environment.md).

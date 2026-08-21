@@ -2,6 +2,8 @@
 
 namespace Tests\Architecture;
 
+use Symfony\Component\Yaml\Yaml;
+
 /**
  * Prohibition Fixtures Test
  *
@@ -20,25 +22,48 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
      */
     public function test_prohibition_core_isolation_via_deptrac(): void
     {
-        // Verify the rule exists in deptrac configuration
-        $deptracConfig = file_get_contents($this->basePath('deptrac.yaml'));
+        // Reescrito na F1.3.1: a versão anterior procurava a FRASE
+        // "Core cannot import Intelligence" dentro do deptrac.yaml. Renomear o
+        // comentário de uma regra quebrava o teste; uma violação de verdade não.
+        // Agora o ruleset é lido e interpretado.
+        $ruleset = $this->deptracRuleset();
 
-        $this->assertStringContainsString(
-            'Core cannot import Intelligence',
-            $deptracConfig,
-            'Deptrac must have rule preventing Core → Intelligence'
+        $coreLayers = ['CoreDomain', 'CoreContracts', 'CoreApplication', 'CoreInfrastructure', 'CoreComposition'];
+        $forbidden = ['Intelligence', 'IntelligenceContracts', 'Measurement', 'MeasurementContracts', 'Verticals'];
+
+        foreach ($coreLayers as $layer) {
+            $this->assertArrayHasKey(
+                $layer,
+                $ruleset,
+                "a camada {$layer} precisa existir no ruleset do Deptrac"
+            );
+
+            foreach ($forbidden as $target) {
+                $this->assertNotContains(
+                    $target,
+                    $ruleset[$layer],
+                    "§8.1: {$layer} nao pode depender de {$target} — o Core e instalavel sozinho"
+                );
+            }
+        }
+    }
+
+    public function test_prohibition_domain_layer_may_not_depend_on_the_framework(): void
+    {
+        $ruleset = $this->deptracRuleset();
+
+        $this->assertArrayHasKey('CoreDomain', $ruleset);
+
+        $this->assertNotContains(
+            'Framework',
+            $ruleset['CoreDomain'],
+            'proibicao #6: Domain e puro — nem Eloquent, nem Facade, nem Request'
         );
 
-        $this->assertStringContainsString(
-            'Core cannot import Measurement',
-            $deptracConfig,
-            'Deptrac must have rule preventing Core → Measurement'
-        );
-
-        $this->assertStringContainsString(
-            'allow: false',
-            $deptracConfig,
-            'Core isolation rules must be enforce (allow: false)'
+        $this->assertSame(
+            [],
+            $ruleset['CoreDomain'],
+            'CoreDomain e camada terminal: nao depende de nenhuma outra'
         );
     }
 
@@ -96,11 +121,27 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
      */
     public function test_prohibition_4_5_vertical_isolation(): void
     {
-        $deptracConfig = file_get_contents($this->basePath('deptrac.yaml'));
+        $ruleset = $this->deptracRuleset();
 
-        $this->assertStringContainsString(
-            'Intelligence cannot import Verticals',
-            $deptracConfig
+        $this->assertArrayHasKey('Intelligence', $ruleset);
+        $this->assertNotContains(
+            'Verticals',
+            $ruleset['Intelligence'],
+            '§8.1: Intelligence nunca depende de vertical — a seta aponta ao contrario'
+        );
+
+        $this->assertArrayHasKey('Verticals', $ruleset);
+        $this->assertSame(
+            [],
+            array_values(array_filter(
+                $ruleset['Verticals'],
+                static fn (string $target): bool => in_array(
+                    $target,
+                    ['Intelligence', 'Measurement', 'CoreDomain', 'CoreApplication', 'CoreInfrastructure'],
+                    true,
+                ),
+            )),
+            '§5.4: vertical so importa Contracts de outro modulo, nunca o interior dele'
         );
 
         // Proof: No Vertical imports another Vertical or Intelligence Domain
@@ -213,14 +254,323 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
     /**
      * Prohibition #8: Queries need tenant context
      *
-     * Detector: Global scope + TenantContext (implemented in F1.3)
-     * Proof: Structural validation of migration pattern
+     * Detector: BelongsToTenant (global scope + auto-fill) e TenantContext.
+     *
+     * Reescrito na F1.3.1. A versão anterior era `assertTrue(true)` — a barreira
+     * MAIS importante do conjunto não verificava absolutamente nada. Agora cada
+     * asserção falha se a propriedade que ela protege deixar de valer.
+     *
+     * O comportamento em tempo de execução (isolamento A→B, limpeza entre jobs,
+     * limpeza após exceção) é provado em tests/Feature/Tenancy. Aqui ficam as
+     * propriedades ESTRUTURAIS, que precisam valer para todo código futuro e não
+     * só para o que já existe.
      */
-    public function test_prohibition_8_tenant_context_structure(): void
+    public function test_prohibition_8_global_scope_resolves_the_tenant_from_context(): void
     {
-        // Proof: Migration structure supports tenant isolation pattern
-        // Each table will have tenant_id enforced by global scope in F1.3
-        $this->assertTrue(true); // Pattern: BelongsToTenant trait + global scope
+        $trait = file_get_contents($this->basePath('modules/Core/Infrastructure/Traits/BelongsToTenant.php'));
+
+        $this->assertIsString($trait);
+
+        $this->assertMatchesRegularExpression(
+            '/addGlobalScope\(\s*[\'"]tenant[\'"]/',
+            $trait,
+            'BelongsToTenant precisa registrar o global scope chamado "tenant"'
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/TenantContext::tenantId\(\)/',
+            $trait,
+            'o global scope precisa resolver o tenant do TenantContext, nunca de parametro'
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/static::creating\(/',
+            $trait,
+            'a escrita precisa preencher tenant_id automaticamente (camada 4 de §10.2)'
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/static::updating\(/',
+            $trait,
+            'a atualizacao precisa rejeitar troca de tenant_id'
+        );
+    }
+
+    public function test_prohibition_8_tenant_context_is_not_process_global_state(): void
+    {
+        $context = file_get_contents($this->basePath('modules/Core/Application/TenantContext.php'));
+
+        $this->assertIsString($context);
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/private\s+static\s+\??(int|bool|string)/',
+            $context,
+            'TenantContext nao pode guardar o tenant em propriedade estatica: '.
+            'estado estatico sobrevive ao fim de um job e vaza para o job seguinte '.
+            '(regressao corrigida na F1.3.1)'
+        );
+
+        $this->assertStringContainsString(
+            'scoped(TenantContext::class',
+            (string) file_get_contents($this->basePath('modules/Core/CoreServiceProvider.php')),
+            'TenantContext precisa ser registrado com escopo de container'
+        );
+    }
+
+    public function test_prohibition_8_job_lifecycle_clears_the_tenant_context(): void
+    {
+        $lifecycle = $this->basePath('modules/Core/Infrastructure/Queue/TenantContextLifecycle.php');
+
+        $this->assertFileExists(
+            $lifecycle,
+            'precisa existir um ciclo de vida que limpe o contexto em torno de cada job'
+        );
+
+        $source = (string) file_get_contents($lifecycle);
+
+        foreach (['JobProcessing', 'JobProcessed', 'JobExceptionOccurred', 'JobFailed'] as $event) {
+            $this->assertStringContainsString(
+                $event.'::class',
+                $source,
+                "o ciclo de vida precisa escutar {$event} — ignorar um caminho de saida ".
+                'deixa o contexto sujo exatamente no caso de falha'
+            );
+        }
+
+        $this->assertStringContainsString(
+            'CoreServiceProvider',
+            (string) file_get_contents($this->basePath('modules/Core/CoreServiceProvider.php')),
+        );
+
+        $this->assertStringContainsString(
+            'TenantContextLifecycle::class',
+            (string) file_get_contents($this->basePath('modules/Core/CoreServiceProvider.php')),
+            'o ciclo de vida precisa estar registrado, nao apenas existir'
+        );
+    }
+
+    public function test_prohibition_8_no_production_code_bypasses_the_tenant_scope(): void
+    {
+        $offenders = [];
+
+        foreach ([$this->basePath('modules'), $this->basePath('app')] as $root) {
+            foreach ($this->phpFilesIn($root) as $file) {
+                $contents = (string) file_get_contents($file);
+
+                if (preg_match('/withoutGlobalScopes?\s*\(/', $contents)) {
+                    $offenders[] = $file;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $offenders,
+            "codigo de producao nao pode desligar o global scope de tenant:\n".implode("\n", $offenders)
+        );
+    }
+
+    public function test_prohibition_8_every_multi_tenant_migration_declares_tenant_id(): void
+    {
+        $violations = [];
+
+        foreach ($this->moduleMigrationFiles() as $file) {
+            $contents = (string) file_get_contents($file);
+
+            if (! preg_match("/Schema::create\(\s*'([a-z0-9_]+)'/", $contents, $matches)) {
+                continue;
+            }
+
+            $table = $matches[1];
+
+            // `tenants` é a única tabela sem `tenant_id`: é a raiz do isolamento,
+            // não sujeita a ele (ADR-0002).
+            if ($table === 'tenants') {
+                continue;
+            }
+
+            if (! str_contains($contents, 'tenant_id')) {
+                $violations[] = "{$file}: cria '{$table}' sem tenant_id";
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $violations,
+            "toda tabela multi-tenant precisa de tenant_id (ADR-0002):\n".implode("\n", $violations)
+        );
+    }
+
+    public function test_prohibition_8_module_migrations_are_registered_by_their_provider(): void
+    {
+        $violations = [];
+
+        foreach ($this->moduleMigrationDirectories() as $directory) {
+            $moduleRoot = dirname($directory, 2);
+            $providers = glob($moduleRoot.'/*ServiceProvider.php') ?: [];
+
+            if ($providers === []) {
+                $violations[] = "{$moduleRoot}: tem Database/migrations e nenhum ServiceProvider";
+
+                continue;
+            }
+
+            $registered = false;
+
+            foreach ($providers as $provider) {
+                if (str_contains((string) file_get_contents($provider), 'loadMigrationsFrom')) {
+                    $registered = true;
+                }
+            }
+
+            if (! $registered) {
+                $violations[] = "{$moduleRoot}: migrations invisiveis para o migrate";
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $violations,
+            "migration de modulo so existe se o provider a registrar (regressao da F1.3):\n".
+            implode("\n", $violations)
+        );
+    }
+
+    /**
+     * Meta-barreira: nenhum teste de arquitetura pode ser tautológico.
+     *
+     * A F1.3.1 nasceu de uma auditoria que encontrou `assertTrue(true)` fazendo
+     * as vezes da barreira de isolamento multi-tenant. Um teste que não pode
+     * falhar é pior que teste nenhum: conta como cobertura e não protege nada.
+     */
+    public function test_architecture_barriers_are_not_tautological(): void
+    {
+        // Os padrões são montados por concatenação de propósito: escritos por
+        // extenso, eles apareceriam no código-fonte DESTE arquivo e o teste
+        // acusaria a si mesmo.
+        $assert = 'assert';
+        $tautologies = [
+            '/'.$assert.'True\(\s*true\s*\)/',
+            '/'.$assert.'False\(\s*false\s*\)/',
+            '/'.$assert.'Same\(\s*(true|false|1|0)\s*,\s*\1\s*\)/',
+            '/does'.'NotPerformAssertions/',
+            '/mark'.'TestSkipped\(\s*\)/',
+        ];
+
+        $violations = [];
+
+        foreach ($this->phpFilesIn($this->basePath('tests/Architecture')) as $file) {
+            // Comentários fora: a barreira é sobre o que EXECUTA. Um docblock
+            // que explica por que a tautologia foi removida não é tautologia.
+            $code = $this->stripComments((string) file_get_contents($file));
+
+            foreach ($tautologies as $pattern) {
+                if (preg_match($pattern, $code, $matches)) {
+                    $violations[] = basename($file).': '.$matches[0];
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $violations,
+            "barreira arquitetural que nao pode falhar nao e barreira:\n".implode("\n", $violations)
+        );
+    }
+
+    /**
+     * Ruleset do Deptrac, já interpretado.
+     *
+     * Ler o YAML em vez de procurar frases no arquivo é o que torna estes
+     * testes barreiras de verdade: eles falham quando a REGRA muda, não quando
+     * o comentário muda.
+     *
+     * @return array<string, list<string>>
+     */
+    private function deptracRuleset(): array
+    {
+        /** @var array{deptrac?: array{ruleset?: array<string, list<string>|null>}} $config */
+        $config = Yaml::parseFile($this->basePath('deptrac.yaml'));
+
+        $ruleset = $config['deptrac']['ruleset'] ?? [];
+
+        $this->assertNotEmpty($ruleset, 'deptrac.yaml precisa declarar um ruleset');
+
+        return array_map(
+            static fn (?array $allowed): array => $allowed ?? [],
+            $ruleset
+        );
+    }
+
+    /** Remove comentários e docblocks, preservando o código executável. */
+    private function stripComments(string $source): string
+    {
+        $code = '';
+
+        foreach (token_get_all($source) as $token) {
+            if (is_array($token)) {
+                if ($token[0] === T_COMMENT || $token[0] === T_DOC_COMMENT) {
+                    continue;
+                }
+
+                $code .= $token[1];
+
+                continue;
+            }
+
+            $code .= $token;
+        }
+
+        return $code;
+    }
+
+    /** @return list<string> */
+    private function phpFilesIn(string $root): array
+    {
+        if (! is_dir($root)) {
+            return [];
+        }
+
+        $files = [];
+
+        /** @var iterable<\SplFileInfo> $iterator */
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \RecursiveDirectoryIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::LEAVES_ONLY
+        );
+
+        foreach ($iterator as $file) {
+            if ($file->getExtension() === 'php') {
+                $files[] = (string) $file->getRealPath();
+            }
+        }
+
+        sort($files);
+
+        return $files;
+    }
+
+    /** @return list<string> */
+    private function moduleMigrationDirectories(): array
+    {
+        return array_values(array_unique(array_merge(
+            glob($this->basePath('modules/*/Database/migrations')) ?: [],
+            glob($this->basePath('modules/*/*/Database/migrations')) ?: [],
+        )));
+    }
+
+    /** @return list<string> */
+    private function moduleMigrationFiles(): array
+    {
+        $files = [];
+
+        foreach ($this->moduleMigrationDirectories() as $directory) {
+            foreach (glob($directory.'/*.php') ?: [] as $file) {
+                $files[] = $file;
+            }
+        }
+
+        return $files;
     }
 
     /**

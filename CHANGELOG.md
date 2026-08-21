@@ -1,0 +1,161 @@
+# Changelog
+
+Registro das alterações da JMF Intelligence Platform.
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
+O projeto ainda não versiona releases: as entradas são organizadas por **subfase do ROADMAP**,
+que é a unidade de trabalho real (`ROADMAP.md`, "Contrato de uma subfase").
+
+> Este arquivo é exigido pelo Definition of Done global desde a F1.1 e não existia até a F1.3.1.
+> As entradas anteriores foram reconstruídas a partir do histórico do git e do ROADMAP — são
+> resumos retroativos, e estão marcados como tal.
+
+---
+
+## F1.3.1 — Multi-Tenant Foundation Hardening · 2026-08-21
+
+Subfase corretiva decorrente da auditoria técnica pós-F1.3 sobre o commit `0e1f8e6`.
+
+### Corrigido
+
+- **Migrations de módulo não eram descobertas.** `modules/Core/Database/migrations/` não era
+  registrado por nenhum ServiceProvider: `php artisan migrate` aplicava apenas as 3 migrations do
+  esqueleto Laravel e a tabela `tenants` nunca era criada em ambiente novo. Em consequência, 20 dos
+  48 testes falhavam e o CI estava vermelho em `main`. `loadMigrationsFrom()` passou a ser chamado
+  pelos **13** ServiceProviders de módulo.
+- **`TenantContext` vazava entre jobs.** O tenant era guardado em `private static ?int`, que
+  sobrevive ao fim de um job dentro de `queue:work`: um job sem contexto próprio herdava o tenant do
+  anterior, em silêncio. O estado passou para instância com escopo de container, somada ao
+  `TenantContextLifecycle`, que limpa o contexto antes e depois de cada job — inclusive quando o job
+  termina em exceção.
+- **Suíte não hermética.** Sem `RefreshDatabase`, os testes escreviam no banco de desenvolvimento e
+  deixavam registros entre execuções (32 linhas em `tenants` após duas execuções). A suíte passou a
+  usar `RefreshDatabase` contra um banco dedicado `jmf_testing`.
+- **Ambiente da suíte era o de desenvolvimento.** O `<env force="true">` do PHPUnit não escreve em
+  `$_SERVER`, de onde o Laravel lê `env()`, e o container exporta `DB_*` e `QUEUE_CONNECTION` como
+  variáveis reais. Os jobs iam para o Redis de desenvolvimento e nunca executavam. Resolvido em
+  `tests/bootstrap.php`.
+- **Corrida na subida do Docker.** `app`, `queue` e `scheduler` partiam simultaneamente disputando a
+  população inicial dos volumes nomeados compartilhados, com falha intermitente
+  `failed to mkdir .../storage/framework: file exists`. `queue` e `scheduler` passaram a depender de
+  `app` saudável.
+- **Deptrac não avaliava nada.** Reportava `Allowed 0 / Uncovered 0`: os coletores usavam regex
+  ancorado em caminho relativo, que nunca casa com o caminho absoluto entregue pela ferramenta, e o
+  `ruleset` estava num formato que o Deptrac não lê. Passou a avaliar **81** dependências reais com
+  **0** uncovered.
+- **Regra do Deptrac nas camadas erradas.** "Measurement pode importar Opportunity Contracts" estava
+  escrita como `OpportunityIntelligence → OpportunityContracts` e não mencionava Measurement.
+- **Barreiras arquiteturais tautológicas.** `test_prohibition_8_tenant_context_structure` era
+  `assertTrue(true)` — a barreira de isolamento multi-tenant não verificava nada. Outras seis
+  verificavam a presença de frases de comentário dentro do `deptrac.yaml`.
+- **Teste de mutação do global scope não testava mutação.** O teste que deveria provar a necessidade
+  do escopo consultava via `DB::table()`, que nunca teve escopo.
+- **`markTestSkipped` escondendo estrutura ausente** em `DomainPurityTest`.
+- **`identity_salt` gravado como `random_bytes(255)` cru.** O valor não é UTF-8 válido, então
+  `json_encode()` sobre o model `Tenant` falhava com *Malformed UTF-8*; o campo estava em
+  `$fillable`, aceitando sal vindo de payload externo; e estava fora de `$hidden`, elegível a sair
+  em resposta JSON. Passou a ser gerado pela plataforma no `creating` do model (32 bytes, fora do
+  mass assignment), guardado **cifrado** com a cifra autenticada do Laravel, oculto na serialização
+  e imutável após a criação — trocar o sal invalidaria silenciosamente todas as identity keys já
+  gravadas. Tamanho e tipo de coluna decididos em **D-26**.
+- **Esquema de `identity_salt` incoerente entre as três fontes:** `SYSTEM_DESIGN §7.1` e a ADR-0002
+  declaravam `VARBINARY(255)`, e a migration produzia `BLOB` — e `VARBINARY(255)` era incompatível
+  com o `cifrado` da própria linha do `§7.1`, já que o envelope cifrado de 32 bytes ocupa 256
+  caracteres. As três fontes foram alinhadas em `VARBINARY(512)` — ver D-26.
+
+### Adicionado
+
+- `Jmf\Core\Infrastructure\Queue\TenantContextLifecycle` — ciclo de vida do contexto de tenant sobre
+  `JobProcessing`, `JobProcessed`, `JobExceptionOccurred` e `JobFailed`.
+- `TenantContext::runFor()` — ciclo `resolve → set → executar → clear` com `finally`.
+- `tests/Feature/Tenancy/QueueTenantIsolationTest.php` — 7 casos de isolamento entre jobs, incluindo
+  ciclo real de worker e limpeza após exceção.
+- `tests/Feature/Tenancy/ModuleMigrationDiscoveryTest.php` — 5 casos protegendo a descoberta de
+  migrations modulares contra regressão.
+- `tests/Feature/Tenancy/MigrationReversibilityTest.php` — ciclo `fresh → rollback → migrate`,
+  fechando o item de DoD "migrations reversíveis (`down()` testado)".
+- `tests/Architecture/DeptracEnforcementTest.php` — prova que o Deptrac avalia dependências reais e
+  que uma violação o faz reprovar. A violação sintética é criada e destruída dentro do teste.
+- `tests/Feature/Tenancy/TenantIdentitySaltTest.php` — 15 casos cobrindo geração, entropia,
+  persistência cifrada, mass assignment, imutabilidade e serialização de `identity_salt`.
+- `Tenant::identitySalt()` — leitura explícita do sal cru para o HMAC de F2.9.
+- **D-26** no DECISION LOG: tamanho, cifra e tipo de coluna de `identity_salt`.
+- Meta-barreira `test_architecture_barriers_are_not_tautological`, que reprova `assertTrue(true)`,
+  `doesNotPerformAssertions` e `markTestSkipped()` em `tests/Architecture`.
+- Banco de teste dedicado `jmf_testing`, criado por `docker/mysql/initdb/01-create-test-database.sh`.
+- `tests/bootstrap.php` — fonte única do ambiente da suíte.
+- `timeout-minutes` em todos os jobs do CI; passo de CI que prova a descoberta de migrations em
+  ambiente novo.
+
+### Alterado
+
+- `qossmic/deptrac-shim` (abandonado; parser sem suporte a PHP 8.3) substituído por
+  `qossmic/deptrac ^2.0`. `symfony/yaml` adicionado como dependência de teste.
+- `deptrac.yaml` reescrito: Core decomposto nas camadas de `ARCHITECTURE.md §5.4`, camada `Framework`
+  criada para verificar a proibição #6 por ferramenta, `app/` incluído nos paths.
+- `tests/Architecture` registrado como testsuite no `phpunit.xml`; o CI passou a invocar
+  `--testsuite=Architecture` em vez de enumerar arquivos.
+- Cobertura do PHPUnit passou a incluir `modules/`, que antes ficava de fora.
+- `modules/Integration/Database/migrations/` criado, para que a anatomia de `§5.4` valha para todos
+  os módulos.
+
+### Dívida técnica
+
+- **TD-20** — `Application` do Core depende diretamente do model Eloquent em `Infrastructure`.
+  Declarada explicitamente no `ruleset` do Deptrac.
+
+### Risco residual conhecido
+
+- `SYSTEM_DESIGN §35.3` especifica `AES-256-GCM` para a cifra autenticada; `config/app.php` usa
+  `AES-256-CBC`, o padrão do Laravel. A divergência é anterior a esta subfase e atinge toda a cifra
+  de PII prevista para F2.x, não só o sal. Registrada em D-26 para decisão própria antes de F2.9.
+
+---
+
+## F1.3 — Tenant e TenantContext · 2026-08-18 *(resumo retroativo)*
+
+### Adicionado
+
+- Entidade `Tenant`, enum `TenantStatus`, migration `create_tenants_table`.
+- `TenantContext`, `TenantResolver`, `TenantContextMissingException`.
+- Trait `BelongsToTenant` com global scope e preenchimento automático de `tenant_id`.
+- Actions `CreateTenantAction`, `SuspendTenantAction`, `ArchiveTenantAction`.
+- Eventos `TenantCreated`, `TenantSuspended`; comando `jmf:tenant:create`.
+- `docs/adr/0002-multi-tenancy-strategy.md`.
+
+> A subfase foi declarada concluída sem que a migration fosse descoberta pelo `migrate` e com o
+> contexto de tenant em estado estático de processo. Fechada pela F1.3.1.
+
+---
+
+## F1.2 — Estrutura modular e testes de arquitetura · 2026-08-18 *(resumo retroativo)*
+
+### Adicionado
+
+- 5 módulos principais e 13 ServiceProviders registrados em `bootstrap/providers.php`.
+- Deptrac, PHPStan nível 8, Pint e Rector.
+- Testes de arquitetura: estrutura modular, léxico do Core, pureza do Domain, barreiras.
+
+---
+
+## F1.1 — Ambiente Docker e esqueleto Laravel 12 · 2026-08-18 *(resumo retroativo)*
+
+### Adicionado
+
+- Ambiente Docker de 6 serviços (nginx, app, queue, scheduler, mysql, redis) com health checks.
+- `GET /health/live` e `GET /health/ready` com `HealthCheckService`.
+- Heartbeat em Redis para `queue` e `scheduler`; comando `jmf:heartbeat-check`.
+- CI: build da imagem, suíte dentro do container, lint OpenAPI (Spectral), scan de segredos
+  (Gitleaks).
+
+---
+
+## FASE 0 — Product Definition · 2026-08-18 *(resumo retroativo)*
+
+### Adicionado
+
+- `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt`.
+- 23 JSON Schemas de eventos canônicos v1 em `docs/events/v1/`, com catálogo e exemplos.
+- `docs/FOUNDATION_ACCEPTANCE.md`.
+- `docs/openapi/v1.yaml` — contrato OpenAPI 3.1 com 45 paths e 46 operações.
+- `docs/adr/0000-product-decisions-foundation.md`, `docs/adr/0001-modular-boundaries.md`.

@@ -15,6 +15,8 @@ class BeautyServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Beauty module boot
+        // Migrations do modulo (ARCHITECTURE.md 5.4). O provider e o unico lugar
+        // que torna modules/<Modulo>/Database/migrations visivel para o migrate.
+        $this->loadMigrationsFrom(__DIR__.'/Database/migrations');
     }
 }

@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-         bootstrap="vendor/autoload.php"
+         bootstrap="tests/bootstrap.php"
          colors="true"
 >
+    <!--
+        O ambiente da suíte vive em tests/bootstrap.php, não aqui.
+        Motivo em detalhe naquele arquivo: o <env force="true"> do PHPUnit não
+        escreve em $_SERVER, que é de onde o Laravel lê env(), e o container
+        exporta DB_* e QUEUE_CONNECTION como variáveis de ambiente reais.
+        Declarar em dois lugares produziria divergência silenciosa.
+    -->
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
@@ -11,26 +18,24 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <!--
+            Arquitetura como suite de primeira classe (F1.3.1).
+            Antes ela existia apenas como caminho explícito no workflow do CI, o
+            que significava que um teste de arquitetura NOVO não rodava até
+            alguém lembrar de editar o CI.
+        -->
+        <testsuite name="Architecture">
+            <directory>tests/Architecture</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>app</directory>
+            <directory>modules</directory>
         </include>
+        <exclude>
+            <directory>modules/*/Database/migrations</directory>
+            <directory>modules/*/*/Database/migrations</directory>
+        </exclude>
     </source>
-    <php>
-        <env name="APP_ENV" value="testing"/>
-        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
-        <env name="BCRYPT_ROUNDS" value="4"/>
-        <env name="BROADCAST_CONNECTION" value="null"/>
-        <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
-        <env name="MAIL_MAILER" value="array"/>
-        <env name="QUEUE_CONNECTION" value="sync"/>
-        <env name="SESSION_DRIVER" value="array"/>
-        <env name="PULSE_ENABLED" value="false"/>
-        <env name="TELESCOPE_ENABLED" value="false"/>
-        <env name="NIGHTWATCH_ENABLED" value="false"/>
-    </php>
 </phpunit>

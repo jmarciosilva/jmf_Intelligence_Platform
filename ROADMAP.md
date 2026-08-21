@@ -32,7 +32,7 @@
 | ✅ | Concluído |
 | ⚠️ | Bloqueado |
 
-**F0.1 está ✅ Concluída** — todo o escopo declarado da subfase tem registro, incluindo **D-06** (modelo de cobrança), respondida por **decisão humana** em 18/08/2026: métrica comercial principal **ACP — Active Customer Profiles**, com volume de eventos como métrica secundária de *fair use*. **F0.2 está ✅ Concluída** — `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt` produzidos em 18/08/2026, com os três critérios de aceite atendidos. **F0.3 está ✅ Concluída** — 23 JSON Schemas (1 envelope + 22 eventos da classe A) em `docs/events/v1/`, com README do catálogo e 101 exemplos, produzidos em 18/08/2026. **F0.4 está ✅ Concluída** — `docs/FOUNDATION_ACCEPTANCE.md` produzido em 18/08/2026: cenário de aceite ponta a ponta determinístico, 18 condições PASS/FAIL, matriz de rastreabilidade sem lacunas e SLOs extraídos das fontes. **F0.5 está ✅ Concluída** — `docs/openapi/v1.yaml` produzido em 18/08/2026: OpenAPI 3.1 com **45 paths** e **46 operações**, exatamente as rotas de `SYSTEM_DESIGN §23.2`, nenhuma a mais e nenhuma a menos. **A FASE 0 está ✅ CONCLUÍDA** — as cinco subfases F0.1 a F0.5 entregues e validadas. **F1.1 está ✅ Concluída** — ambiente Docker de 6 serviços no ar com health checks verdes, Laravel 12.67 sobre PHP 8.3.33, `/health/live` e `/health/ready` respondendo, suíte de 15 testes verde **dentro do container** e CI configurado (build + testes + lint OpenAPI + scan de segredos). **F1.2 está ✅ Concluída** — estrutura modular com 5 módulos principais, 13 ServiceProviders registrados, Deptrac 0 violações, PHPStan nível 8 limpo, 14/14 barreiras arquiteturais com ProhibitionFixturesTest executáveis, 47 testes com 157 assertions, Reactor/Pint/CI estendido. A **FASE 1** passa a 🚧 Em andamento com F1.2 e F1.1 concluídas; F1.3 a F1.10 permanecem em **⬜ Não iniciado**. O status é atualizado **neste arquivo** conforme a execução avança — o ROADMAP é documento vivo, não fotografia.
+**F0.1 está ✅ Concluída** — todo o escopo declarado da subfase tem registro, incluindo **D-06** (modelo de cobrança), respondida por **decisão humana** em 18/08/2026: métrica comercial principal **ACP — Active Customer Profiles**, com volume de eventos como métrica secundária de *fair use*. **F0.2 está ✅ Concluída** — `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt` produzidos em 18/08/2026, com os três critérios de aceite atendidos. **F0.3 está ✅ Concluída** — 23 JSON Schemas (1 envelope + 22 eventos da classe A) em `docs/events/v1/`, com README do catálogo e 101 exemplos, produzidos em 18/08/2026. **F0.4 está ✅ Concluída** — `docs/FOUNDATION_ACCEPTANCE.md` produzido em 18/08/2026: cenário de aceite ponta a ponta determinístico, 18 condições PASS/FAIL, matriz de rastreabilidade sem lacunas e SLOs extraídos das fontes. **F0.5 está ✅ Concluída** — `docs/openapi/v1.yaml` produzido em 18/08/2026: OpenAPI 3.1 com **45 paths** e **46 operações**, exatamente as rotas de `SYSTEM_DESIGN §23.2`, nenhuma a mais e nenhuma a menos. **A FASE 0 está ✅ CONCLUÍDA** — as cinco subfases F0.1 a F0.5 entregues e validadas. **F1.1 está ✅ Concluída** — ambiente Docker de 6 serviços no ar com health checks verdes, Laravel 12.67 sobre PHP 8.3.33, `/health/live` e `/health/ready` respondendo, suíte de 15 testes verde **dentro do container** e CI configurado (build + testes + lint OpenAPI + scan de segredos). **F1.2 está ✅ Concluída** — estrutura modular com 5 módulos principais, 13 ServiceProviders registrados, Deptrac 0 violações, PHPStan nível 8 limpo, 14/14 barreiras arquiteturais com ProhibitionFixturesTest executáveis, 47 testes com 157 assertions, Reactor/Pint/CI estendido. **F1.3 está ✅ Concluída, e só passou a estar depois da F1.3.1** — a subfase foi declarada concluída em 18/08/2026 sem que a migration de `tenants` fosse descoberta pelo `migrate` e com o contexto de tenant em estado estático de processo; a auditoria de 21/08/2026 apurou, e a **F1.3.1 — Multi-Tenant Foundation Hardening** fechou: 106 testes verdes em ambiente limpo, Deptrac avaliando 81 dependências reais, barreiras arquiteturais falháveis e suíte hermética em banco dedicado. A **FASE 1** está 🚧 Em andamento com F1.1, F1.2, F1.3 e F1.3.1 concluídas; F1.4 a F1.11 permanecem em **⬜ Não iniciado**. O status é atualizado **neste arquivo** conforme a execução avança — o ROADMAP é documento vivo, não fotografia.
 
 ### Contrato de uma subfase
 
@@ -530,7 +530,9 @@ Restrições permanentes, válidas de **F1.1 até F10.7**, derivadas de `ARCHITE
 
 ---
 
-#### F1.3 — Tenant e TenantContext ✅
+#### F1.3 — Tenant e TenantContext ✅ CONCLUÍDA *(fechada pela F1.3.1)*
+
+> **Registro histórico, preservado de propósito.** Esta subfase foi marcada como concluída em 18/08/2026 com os quatro critérios de aceite assinalados, e **não estava**: a migration da tabela `tenants` não era carregada por nenhum ServiceProvider, o `TenantContext` mantinha estado estático de processo, e o teste que deveria provar a necessidade do global scope não provava. A auditoria de 21/08/2026 apurou isso sobre o commit `0e1f8e6`, e a **F1.3.1** corrigiu. O texto abaixo permanece como foi escrito; os critérios só passam a valer somando-se a F1.3.1.
 
 **Objetivo:** implementar a raiz de isolamento e o mecanismo que a torna automática.
 
@@ -592,6 +594,148 @@ Restrições permanentes, válidas de **F1.1 até F10.7**, derivadas de `ARCHITE
 **Definition of Done:** padrão de migration multi-tenant documentado e seguido por todas as tabelas subsequentes.
 
 **Documentação:** `docs/adr/0002-multi-tenancy-strategy.md`.
+
+---
+
+#### F1.3.1 — Multi-Tenant Foundation Hardening ✅ CONCLUÍDA
+
+> **Subfase corretiva.** Não estava no plano original: nasceu da **auditoria técnica de 21/08/2026**, executada sobre o commit `0e1f8e6` logo após a F1.3 ser marcada como concluída. A auditoria confrontou o status documentado com o comportamento real do sistema e encontrou divergências que **invalidavam** a conclusão da F1.3 — inclusive dois critérios de aceite assinalados `[x]` que não se sustentavam em ambiente limpo.
+>
+> Esta subfase existe para fechar a F1.3, não para ampliá-la. Nenhum escopo de F1.4 foi antecipado.
+
+**Objetivo:** tornar verdadeiro o que a F1.3 declarava — isolamento multi-tenant que funciona em ambiente novo, sobrevive a um worker de fila e é verificado por barreiras que podem falhar.
+
+**Dependências:** F1.3.
+
+---
+
+##### O que a auditoria encontrou
+
+| ID | Problema | Gravidade | Evidência |
+|---|---|---|---|
+| **P0.1** | `modules/Core/Database/migrations/2026_08_18_000001_create_tenants_table.php` nunca era carregada. Nenhum ServiceProvider chamava `loadMigrationsFrom()`, e o diretório não é o `database/migrations` padrão do Laravel. | Crítica | `migrate:status` listava só as 3 migrations do esqueleto; 20 dos 48 testes falhavam com `Table 'jmf.tenants' doesn't exist`; CI vermelho em `main`. |
+| **P0.2** | `TenantContext` guardava o tenant em `private static ?int`. Em `queue:work` — processo longo que executa jobs de tenants diferentes — o valor sobrevivia ao fim de cada job. | Crítica | Um job sem `set()` próprio herdava o tenant do job anterior, sem exceção, sem log e sem sintoma. Risco **R2**, camada 2 de `ARCHITECTURE.md §10.2`. |
+| **P1.1** | A suíte não usava `RefreshDatabase` e escrevia no banco de **desenvolvimento**. | Alta | 32 linhas remanescentes em `tenants` após duas execuções; a segunda execução dependia da primeira. |
+| **P1.2** | Corrida na subida do Docker: `app`, `queue` e `scheduler` partiam juntos disputando a população inicial dos volumes nomeados compartilhados. | Alta | `failed to mkdir .../storage/framework: file exists`; explica o job `architecture` falhando de forma intermitente no CI (falha em `1d235a4`, passa em `caaefed`, falha em `0e1f8e6`). |
+| **P1.3** | `tests/Architecture` não estava registrado no `phpunit.xml`. O CI invocava os 5 arquivos por caminho explícito. | Alta | `composer test` nunca rodava os testes de arquitetura; um teste de arquitetura novo não rodaria até alguém editar o workflow. |
+| **P2.1** | `test_prohibition_8_tenant_context_structure` era `assertTrue(true)` — e a proibição #8 é justamente a de query sem contexto de tenant. Outras seis barreiras verificavam a presença de **frases de comentário** dentro de `deptrac.yaml`. | Média | Renomear a descrição de uma regra quebrava o teste; uma violação real não quebrava. |
+| **P2.2** | Deptrac reportava `Violations 0 / Allowed 0 / Uncovered 0`. Os coletores usavam `^modules/...`, que nunca casa com o caminho absoluto que o Deptrac entrega, e o `ruleset` estava num formato que o Deptrac não lê. | Média | Verde por ausência de análise. A primeira dependência **legítima** de §8.1 seria reprovada. |
+| **P2.3** | A regra "Measurement pode importar Opportunity Contracts" estava escrita como `layer: OpportunityIntelligence, dependsOn: OpportunityContracts` — não mencionava Measurement. | Média | A permissão pretendida não estava codificada. |
+| **P2.4** | O critério de aceite *"teste que prova que remover o global scope faz um teste de isolamento falhar"* estava `[x]`, mas o teste consultava via `DB::table()`, que nunca teve escopo. | Média | O teste não demonstrava o que o nome afirmava. |
+| **P2.5** | `CreateTenantAction` gravava `identity_salt` como `random_bytes(255)` cru, em campo `$fillable` e fora de `$hidden`. | Alta | `json_encode()` sobre o model falhava com *Malformed UTF-8*; um payload externo podia plantar o sal; e o sal era elegível a sair em resposta JSON. |
+
+---
+
+##### Soluções adotadas
+
+**P0.1 — descoberta de migrations modulares.**
+`CoreServiceProvider::boot()` passa a chamar `loadMigrationsFrom(__DIR__.'/Database/migrations')`, e o mesmo registro foi aplicado aos **12 demais ServiceProviders de módulo** — inclusive nos que hoje só têm `.gitkeep`. Registrar antes de existir migration é deliberado: é o que impede a próxima subfase de repetir o defeito. `modules/Integration/Database/migrations/` foi criado para que a anatomia de `§5.4` valha para todos os módulos.
+
+**P0.2 — ciclo de vida do contexto de tenant.**
+O estado saiu da propriedade estática e passou a viver numa **instância registrada com `scoped()`** no container. A fachada estática (`TenantContext::set()`, `::tenantId()`) foi preservada: é a API documentada na ADR-0002 e a única forma de o global scope de `BelongsToTenant` alcançar o contexto de dentro do closure de boot de um model.
+
+Sobre isso, `Jmf\Core\Infrastructure\Queue\TenantContextLifecycle` escuta os **quatro** eventos de job:
+
+```
+JobProcessing        → guarda o contexto vigente e ZERA
+JobProcessed         → ZERA e restaura o guardado
+JobExceptionOccurred → ZERA e restaura o guardado
+JobFailed            → ZERA e restaura o guardado
+```
+
+Zerar **antes** é o que dá a garantia dura: nenhum job começa com contexto herdado, independentemente de como o anterior terminou. Restaurar **depois** é o que mantém o driver `sync` correto — nele o job roda dentro da requisição que o despachou. Escutar os três eventos de saída — e não só o caminho feliz — é o que mantém o contexto limpo justamente no caso de falha.
+
+Foi acrescentado `TenantContext::runFor(int $tenantId, Closure $operation)`: o ciclo `resolve → set → executar → clear` numa expressão, com `finally`, para que um job não possa esquecer a limpeza.
+
+**P1.1 — testes herméticos.**
+`RefreshDatabase` em `tests/TestCase.php`, e um **banco dedicado** `jmf_testing`, criado por `docker/mysql/initdb/01-create-test-database.sh`. O engine é o mesmo de produção de propósito: testar em SQLite e servir em MySQL esconde divergência de DDL.
+
+O ambiente da suíte passou para `tests/bootstrap.php`. A razão é específica: o container exporta `DB_*` e `QUEUE_CONNECTION` como variáveis de ambiente reais via `env_file`, elas chegam em `$_SERVER`, e é de `$_SERVER` que o `env()` do Laravel lê — enquanto o `<env force="true">` do PHPUnit escreve apenas em `putenv()` e `$_ENV`. Sem esse bootstrap a suíte rodava com a configuração de **desenvolvimento**, e os jobs iam para o Redis real em vez de executarem inline.
+
+A tabela de apoio dos testes de isolamento saiu do DDL cru dentro do teste e virou migration em `tests/Support/migrations/`, registrada no migrator por `beforeRefreshingDatabase()`. Ela segue o padrão obrigatório da ADR-0002 e **não** aparece em `migrate:status` de produção.
+
+**P1.2 — subida determinística do Docker.**
+`queue` e `scheduler` passam a declarar `depends_on: app: condition: service_healthy`. Os três sobem da mesma imagem e compartilham os volumes nomeados; serializar o start elimina a disputa pela população inicial sem abrir mão dos volumes.
+
+**P1.3 — arquitetura como suite de primeira classe.**
+`tests/Architecture` registrado no `phpunit.xml`. O CI passou a rodar `php artisan test --testsuite=Architecture` em vez de enumerar arquivos. Todos os jobs ganharam `timeout-minutes`.
+
+**P2.1 — barreiras que podem falhar.**
+A proibição #8 virou **seis** testes estruturais reais, e foi acrescentada uma meta-barreira: `test_architecture_barriers_are_not_tautological` varre `tests/Architecture` e reprova `assertTrue(true)`, `doesNotPerformAssertions` e `markTestSkipped()` sem motivo. Comentários são removidos por `token_get_all()` antes da varredura — um docblock que explica a correção não é tautologia. O `markTestSkipped` de `DomainPurityTest` virou asserção: um Domain ausente agora acusa, em vez de passar como "pulado".
+
+**P2.2 / P2.3 — Deptrac que analisa de verdade.**
+`qossmic/deptrac-shim` (abandonado, e cujo parser não entende PHP 8.3) foi substituído por `qossmic/deptrac ^2.0`. Os coletores foram corrigidos, o Core foi decomposto nas camadas de `§5.4`, uma camada `Framework` foi criada para que a proibição #6 seja verificada por ferramenta, e o `ruleset` foi reescrito na sintaxe que o Deptrac lê. `app/` entrou nos paths.
+
+| | Antes | Depois |
+|---|---|---|
+| Violations | 0 | 0 |
+| **Allowed** | **0** | **81** |
+| **Uncovered** | **0** | **0** |
+
+**P2.4 — prova por mutação.**
+`test_removing_the_global_scope_reveals_the_other_tenant` agora executa a **mesma** consulta com e sem o escopo: com escopo enxerga 1 linha, sem escopo enxerga 2. Acrescentado `test_finding_a_row_of_another_tenant_by_id_returns_nothing`, que cobre o caso de IDOR — o vazamento costuma acontecer no `find()`, não no `all()`.
+
+**P2.5 — `identity_salt` seguro.**
+O campo é o sal por tenant do HMAC de identity keys (`SYSTEM_DESIGN §35.3`) e existe para impedir correlacionar o mesmo titular entre dois tenants a partir do banco. Três correções somadas:
+
+| | Antes | Depois |
+|---|---|---|
+| Geração | `random_bytes(255)` cru na Action | `random_bytes(32)` no `creating` do model, fora do mass assignment |
+| Armazenamento | bytes crus em `BLOB` | envelope **cifrado** em `VARBINARY(512)` |
+| `$fillable` | presente | **ausente** — material criptográfico não é campo de entrada |
+| `$hidden` | ausente | **presente** — `toArray()` filtra antes de decifrar |
+| Alteração | livre | **rejeitada**: trocar o sal invalida todas as identity keys já gravadas |
+
+O tamanho e a coluna foram decididos e registrados em **D-26** — a decisão precisou existir porque `VARBINARY(255)` e `-- cifrado`, ambos escritos em `§7.1`, não podiam valer ao mesmo tempo para um sal de 32 bytes: o envelope ocupa 256 caracteres. `SYSTEM_DESIGN §7.1` foi atualizado para `VARBINARY(512)` por decisão humana, depois da implementação validada, e as cinco fontes — `§7.1`, D-26, ADR-0002, migration e CHANGELOG — estão coerentes. A migration foi editada no lugar, sem migration corretiva, por não haver dado real a preservar nesta fase.
+
+---
+
+##### Testes adicionados
+
+| Arquivo | O que prova |
+|---|---|
+| `tests/Feature/Tenancy/QueueTenantIsolationTest.php` | 7 casos: job não herda tenant do anterior; segundo job começa limpo e só enxerga o próprio dado; contexto limpo após exceção; query sem contexto falha ruidosamente; contexto de quem despachou é restaurado; ciclo real de worker (`queue:work --once` duas vezes no mesmo processo); `runFor` restaura mesmo lançando. |
+| `tests/Feature/Tenancy/ModuleMigrationDiscoveryTest.php` | 5 casos: `tenants` existe após `migrate:fresh`; o caminho do Core está no migrator; **todo** módulo com `Database/migrations` está registrado; `migrate:status` lista a migration; o migrator resolve o arquivo. |
+| `tests/Feature/Tenancy/MigrationReversibilityTest.php` | Ciclo `fresh → rollback → migrate` — o `down()` que o DoD global exigia desde a F1.1 e nunca fora exercitado. |
+| `tests/Architecture/DeptracEnforcementTest.php` | Que o Deptrac avalia dependências reais (`Allowed > 0`, `Uncovered == 0`) **e** que uma dependência proibida o faz reprovar. A violação sintética é criada num diretório temporário e destruída no `tearDown` — nunca entra no código versionado. |
+| `tests/Architecture/ProhibitionFixturesTest.php` | Proibição #8 reescrita em 6 testes; proibições #1/#2 e #4/#5 passam a **interpretar o ruleset** em vez de procurar frases; meta-barreira anti-tautologia. |
+| `tests/Feature/Tenancy/BelongsToTenantTest.php` | Reescrito sobre fixture portável: prova de mutação do global scope e caso de IDOR por `find()`. |
+| `tests/Feature/Tenancy/TenantIdentitySaltTest.php` | 15 casos: geração automática em qualquer caminho de criação; entropia (12 tenants, 12 sais distintos); ciclo `create → banco → reload` byte a byte; coluna guarda envelope cifrado e não o sal; envelope cabe na coluna; payload externo e mass assignment não plantam sal; sal imutável após criação; `json_encode()` funciona; sal ausente do JSON, inclusive em coleção. |
+
+**Prova de que os testes detectam a regressão.** Duas mutações foram aplicadas e revertidas durante a execução:
+
+| Mutação | Resultado |
+|---|---|
+| Remover a assinatura do `TenantContextLifecycle` | **6 de 7** casos de `QueueTenantIsolationTest` falham |
+| Trocar `private ?int $tenantId` por `private static ?int $tenantId` | `test_prohibition_8_tenant_context_is_not_process_global_state` falha |
+| Voltar `identity_salt` ao desenho anterior (255 bytes crus, `$fillable`, sem `$hidden`, sem cifra) | **5 de 15** casos de `TenantIdentitySaltTest` falham |
+
+---
+
+##### Critérios de aceite
+
+- [x] `migrate:fresh` cria `tenants` automaticamente, sem passo manual e sem estado prévio.
+- [x] Ambiente Docker completamente novo (`down -v` → `up`) sobe com os 6 serviços healthy na primeira tentativa.
+- [x] 100% dos testes passam em ambiente limpo — **106 testes, 348 assertions**.
+- [x] Três execuções consecutivas da suíte produzem resultado idêntico.
+- [x] Zero registros remanescentes: `jmf_testing.tenants` vazio após 3 execuções; banco de desenvolvimento intocado.
+- [x] `TenantContext` é limpo entre jobs — provado com o worker real, não só com `sync`.
+- [x] `TenantContext` é limpo após exceção em job.
+- [x] Existe teste automatizado provando isolamento A → B, e ele falha sem a correção.
+- [x] Nenhuma barreira de arquitetura usa `assertTrue(true)` — e há meta-barreira impedindo a volta.
+- [x] Deptrac analisa classes reais: 81 dependências avaliadas, 0 uncovered.
+- [x] Violação arquitetural sintética faz o Deptrac reprovar (verificado em teste automatizado).
+- [x] `Tenant` serializa em JSON sem erro, e `identity_salt` não aparece na serialização.
+- [x] `identity_salt` não pode ser definido por mass assignment externo, e continua criptograficamente adequado (32 bytes, cifrado em repouso).
+- [x] PHPStan nível 8 limpo · Pint · Rector · Spectral · Gitleaks · Architecture Tests.
+
+**Definition of Done:** migrations de módulo descobertas por convenção registrada e protegida por teste; contexto de tenant sem estado global de processo; suíte hermética; barreiras arquiteturais falháveis.
+
+**Documentação:** `docs/adr/0002-multi-tenancy-strategy.md` (ciclo de vida do contexto revisto), `docs/runbooks/architecture-tests.md`, `docs/runbooks/local-environment.md`, `CHANGELOG.md`.
+
+**Dívida contraída:** **TD-20** — `Application` do Core depende diretamente do model Eloquent em `Infrastructure`. `ARCHITECTURE.md §5.4` restringe importação *entre* módulos, não dentro de um; a dependência é legítima hoje e está declarada explicitamente no `ruleset` do Deptrac. Gatilho de pagamento: o segundo consumidor de `Tenant` fora do Core, ou o primeiro teste que precise substituir a persistência.
+
+**Risco residual conhecido:** `SYSTEM_DESIGN §35.3` especifica `AES-256-GCM` para a cifra autenticada, e `config/app.php` usa `AES-256-CBC` — o padrão do Laravel. A divergência é anterior a esta subfase e não é específica do sal: atinge toda a cifra de PII prevista para F2.x. Registrada em **D-26** para decisão própria antes de F2.9.
 
 ---
 
@@ -4956,6 +5100,7 @@ Registro das decisões que este roadmap consumiu ou precisou tomar. **Decisões 
 | **D-23** | Verticais implementadas neste roadmap | ✅ **CORRIGIDA** *(v1.1)* | A Foundation implementa **somente um Adapter mínimo** da vertical piloto Marketplace / Feira Esquerda Livre (F2.11), para validar o Anti-Corruption Layer e o ciclo ponta a ponta. **O módulo Marketplace Intelligence completo permanece fora deste roadmap** e terá expansão própria posteriormente. Ver detalhamento abaixo. | — | `ARCHITECTURE.md §1.7` |
 | **D-24** | Tipos de oportunidade implementados na Foundation | ✅ Resolvida *(v1.1)* | **`CustomerOpportunity`** (subtipos `reactivation` e `intent_not_converted`) e **`RetentionOpportunity`**. `RenewalOpportunity` **removida** — renovação não é necessidade natural de um marketplace. O enum contém apenas os tipos implementados; nada de classe vazia "para o futuro". | F6.1, F6.3 | Este roadmap |
 | **D-25** | Origem dos eventos do adapter se a Feira atrasar | ✅ Resolvida *(v1.1)* | Gerador de eventos sintéticos **respeitando o mesmo contrato de entrada** do adapter. Permite construir F3–F8 e trocar a origem depois sem alterar uma linha do tradutor. F8.5 só é declarada concluída com **dado real**. | F2.11 | Risco R19 |
+| **D-26** | Tamanho e forma de armazenamento de `tenants.identity_salt` | ✅ Resolvida *(F1.3.1)* | Sal de **32 bytes** crus, guardado **cifrado** com a cifra autenticada do Laravel; coluna **`VARBINARY(512)`**. O `VARBINARY(255)` que `SYSTEM_DESIGN §7.1` trazia era incompatível com o `cifrado` da própria linha — o envelope cifrado de 32 bytes ocupa 256 caracteres. **`§7.1` foi atualizado** e não há divergência remanescente. Ver detalhamento abaixo. | F2.9, F10.3 | Auditoria pós-F1.3 |
 
 ### F0.1 — Fechamento das decisões de produto *(executada; ver status da subfase)*
 
@@ -5181,6 +5326,66 @@ Portanto, nesta etapa:
 - **não** incluir Seller Intelligence no Vertical Pilot Adapter (F2.11);
 - **não** alterar o Core por causa desta decisão.
 
+### D-26 — `tenants.identity_salt`: 32 bytes, cifrado, em `VARBINARY(512)`
+
+**Contexto.** `SYSTEM_DESIGN §35.3` define a busca por PII como
+`HMAC-SHA256(valor_normalizado, JMF_IDENTITY_PEPPER ‖ tenants.identity_salt)` → `BINARY(32)`. O sal
+por tenant existe para **impedir correlacionar o mesmo titular entre dois tenants a partir do
+banco** — requisito de privacidade, não apenas de segurança. `§7.1` **declarava**, à época desta
+decisão, a coluna como `VARBINARY(255) NOT NULL` com o comentário `-- cifrado`.
+
+A F1.3 implementou `random_bytes(255)` **cru**, sem cifra. A auditoria pós-F1.3 apurou três defeitos
+somados: o valor não é UTF-8 válido e fazia `json_encode()` sobre o model falhar; o campo estava em
+`$fillable`, aceitando sal vindo de fora; e estava ausente de `$hidden`, portanto elegível a sair em
+resposta.
+
+**O que forçou a decisão.** Corrigir a cifra revelou uma incompatibilidade aritmética entre duas
+partes do `§7.1`. Medido no próprio container:
+
+| Sal cru | Envelope cifrado | Cabe em `VARBINARY(255)`? |
+|---|---|---|
+| 16 bytes | 228 caracteres | sim |
+| **32 bytes** | **256 caracteres** | **não — por 1 byte** |
+| 64 bytes | 312 caracteres | não |
+
+`VARBINARY(255)` e `-- cifrado` não podem valer ao mesmo tempo para um sal de 32 bytes.
+
+**Decisão.**
+
+1. **Sal de 32 bytes.** É paridade com `JMF_IDENTITY_PEPPER` (`§39.5`: "32 bytes base64") e com a
+   saída `BINARY(32)` do HMAC. Não se escolheu 16 bytes só para caber em 255: deixar um número
+   dimensionado antes de qualquer medição governar um parâmetro criptográfico é o tipo de decisão
+   acidental que este log existe para evitar.
+2. **Guardado cifrado**, como `§7.1` já mandava. Um dump do banco, sozinho, não entrega o sal.
+3. **Coluna `VARBINARY(512)`.** Acomoda o envelope atual com folga para a troca de cifra prevista em
+   `§35.3`. `VARBINARY` é de tamanho variável: a folga não custa armazenamento.
+
+**Por que reduzir de 255 para 32 bytes não enfraquece nada.** O HMAC reduz qualquer chave maior que
+seu bloco de 64 bytes a um digest de 32 antes de usá-la. Com `PEPPER ‖ SALT` de 32 + 255 = 287
+bytes, a força efetiva já estava limitada a 256 bits. Os 223 bytes extras não acrescentavam
+segurança — apenas impediam que o valor coubesse cifrado na coluna.
+
+**Fonte aprovada atualizada.** `SYSTEM_DESIGN §7.1` passou a declarar `VARBINARY(512)`, com nota
+explicando por que a especificação anterior era internamente incompatível. A alteração do documento
+aprovado foi **decisão humana explícita**, tomada depois desta decisão estar implementada e
+validada — este log não altera fonte aprovada por conta própria. Não há divergência remanescente
+entre `§7.1`, esta decisão, a ADR-0002 e a migration.
+
+**Migration.** A migration de `create_tenants_table` foi **editada no lugar**, sem migration
+corretiva. Justificativa: a tabela nasceu três dias antes, dentro do mesmo bloco Foundation não
+publicado, e não existe dado real a preservar. Uma migration corretiva deixaria todo ambiente novo
+criando a coluna errada para em seguida alterá-la — history theater, não histórico.
+
+**Consequências para as próximas subfases.**
+
+- **F2.9** lê o sal por `Tenant::identitySalt()`, que devolve os bytes crus já decifrados.
+- **F10.3** é dona da rotação de sal. Trocar o sal invalida silenciosamente todas as identity keys
+  já gravadas, então o model **rejeita** alteração após a criação; rotação exigirá recálculo em lote.
+
+**Pendência conhecida, não resolvida aqui:** `§35.3` especifica `AES-256-GCM`, e `config/app.php`
+usa `AES-256-CBC` (o padrão do Laravel). A divergência é anterior a esta decisão e não é específica
+do sal — atinge toda cifra de PII. Registrada para decisão própria antes de F2.9.
+
 ### Como registrar uma decisão nova
 
 Se durante a implementação surgir uma decisão arquitetural não prevista: **parar a subfase**, adicionar uma linha nesta tabela com status `ABERTA`, escrever um ADR em `docs/adr/`, decidir, e só então retomar. Decisão arquitetural tomada dentro de uma tarefa de implementação, sem registro, é exatamente o mecanismo que produziu o sistema em reescrita.
@@ -5208,6 +5413,7 @@ Dívidas **conscientes e datadas**. Toda linha aqui é uma decisão de adiar, n�
 | **TD-11** | `next_best_product` incompleto até F5.5 | F3.5 | Depende de afinidade de produto | F5.5 | Baixo — documentado como limitação conhecida |
 | **TD-12** | Restauração seletiva por tenant não implementada | F10.7 | Restauração completa atende o cenário de desastre | Quando um tenant pedir restauração pontual | Médio — restaurar tudo para recuperar um tenant é operacionalmente ruim |
 | **TD-13** | Sem deduplicação de bot em impressions/clicks | F8.1 | Sem tráfego público na Foundation | Quando houver superfície de browser exposta | Alto se houver tráfego público — infla measurement e corrompe atribuição |
+| **TD-20** | `Application` do Core depende diretamente do model Eloquent em `Infrastructure` (sem repositório em `Contracts`) | **F1.3.1** | `ARCHITECTURE.md §5.4` restringe importação ENTRE módulos, não dentro de um; abstrair com um único consumidor seria indireção sem ganho | Segundo consumidor de `Tenant` fora do Core, ou o primeiro teste que precise substituir a persistência | Baixo — a dependência é explícita no `ruleset` do Deptrac e falha se alguém a estender |
 
 ### Dívidas contraídas na revisão v1.1 — redução da Foundation
 

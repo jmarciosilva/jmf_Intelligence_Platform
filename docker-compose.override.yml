@@ -1,0 +1,44 @@
+# =============================================================================
+# docker-compose.override.yml — DESENVOLVIMENTO APENAS
+#
+# O Docker Compose carrega este arquivo AUTOMATICAMENTE em qualquer
+# `docker compose ...` executado sem `-f`. Isso é o comportamento desejado em
+# DEV e INDESEJADO em CI/produção.
+#
+# Por isso o CI (.github/workflows/ci.yml) invoca SEMPRE, em todos os comandos:
+#
+#     docker compose -f docker-compose.yml ...
+#
+# O `-f` explícito desliga o auto-load deste arquivo. Não confie em "o CI não
+# usa o override" sem esse `-f`: sem ele, jmf_vendor voltaria a ser montado nos
+# três serviços que compartilham a imagem (app, queue, scheduler) e a race
+# condition de população concorrente do volume reapareceria.
+#
+# Otimização específica de DEV mantida aqui:
+# - vendor em volume nomeado para evitar degradação de I/O no bind mount Windows
+#   (§39.4). Em CI/produção o vendor já vem COPIADO dentro da imagem jmf/app.
+# =============================================================================
+
+x-app-volumes-dev: &app-volumes-dev
+  volumes:
+    # Bind mount do código em dev.
+    - .:/var/www/html
+    # vendor/ em volume NOMEADO: bind mount degrada I/O no Windows (§39.4).
+    # Em CI (ubuntu-latest), vendor está na imagem; não há volume aqui.
+    - jmf_vendor:/var/www/html/vendor
+    # storage/ e bootstrap/cache em volume NOMEADO.
+    - jmf_storage:/var/www/html/storage
+    - jmf_bootstrap_cache:/var/www/html/bootstrap/cache
+
+services:
+  app:
+    <<: *app-volumes-dev
+
+  queue:
+    <<: *app-volumes-dev
+
+  scheduler:
+    <<: *app-volumes-dev
+
+volumes:
+  jmf_vendor:

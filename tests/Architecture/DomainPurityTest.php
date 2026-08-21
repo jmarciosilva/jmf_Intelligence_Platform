@@ -47,18 +47,18 @@ class DomainPurityTest extends ArchitectureTestCase
         $verticalsPath = $this->basePath('modules/Verticals');
 
         foreach (['Retail', 'Insurance', 'Crm', 'Marketplace', 'Beauty', 'Affiliate'] as $vertical) {
-            $domainPath = "{$verticalsPath}/{$vertical}/Domain";
-            if (is_dir($domainPath)) {
-                $this->assertDomainPurity($domainPath);
-            }
+            $this->assertDomainPurity("{$verticalsPath}/{$vertical}/Domain");
         }
     }
 
     private function assertDomainPurity(string $domainPath): void
     {
-        if (! is_dir($domainPath)) {
-            $this->markTestSkipped("Domain path {$domainPath} does not exist yet");
-        }
+        // Antes isto era markTestSkipped: um Domain ausente fazia o teste passar
+        // como "pulado" em vez de acusar a estrutura faltando (F1.3.1).
+        $this->assertDirectoryExists(
+            $domainPath,
+            "todo modulo precisa ter a camada Domain (ARCHITECTURE.md §5.4): {$domainPath}"
+        );
 
         $phpFiles = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($domainPath, \RecursiveDirectoryIterator::SKIP_DOTS),

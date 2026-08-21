@@ -710,7 +710,7 @@ CREATE TABLE tenants (
   name                  VARCHAR(191) NOT NULL,
   status                VARCHAR(32) ascii NOT NULL DEFAULT 'active',   -- TenantStatus
   settings              JSON NOT NULL,                                  -- §7.1.1
-  identity_salt         VARBINARY(255) NOT NULL,                        -- cifrado; sal do HMAC de identity_keys
+  identity_salt         VARBINARY(512) NOT NULL,                        -- cifrado; sal do HMAC de identity_keys (D-26)
   event_retention_days  SMALLINT UNSIGNED NOT NULL DEFAULT 180,         -- D-03
   created_at            DATETIME(3) NOT NULL,
   updated_at            DATETIME(3) NOT NULL,
@@ -723,6 +723,12 @@ CREATE TABLE tenants (
 
 `TenantStatus`: `active` · `suspended` · `archived`.
 **Semântica de `suspended`** (`ARCHITECTURE.md §11`): leitura permitida, **ingestão bloqueada** → `403 tenant_suspended`. `archived`: toda API responde `403 tenant_archived`; acesso é registrado em auditoria.
+
+**`identity_salt`** — sal por tenant do HMAC de identity keys (`§35.3`). A coluna guarda o **envelope cifrado**, nunca o sal em claro; o sal são **32 bytes** crus, em paridade com `JMF_IDENTITY_PEPPER` (`§39.5`) e com a saída `BINARY(32)` do HMAC.
+
+> **Revisto em F1.3.1 — decisão D-26** (`ROADMAP.md`). Esta linha especificava `VARBINARY(255)`, o que era incompatível com o próprio comentário `cifrado` da mesma linha: o envelope cifrado de 32 bytes ocupa 256 caracteres, um a mais que 255. O dimensionamento original antecedeu a medição. `512` acomoda o envelope atual com folga para a troca de cifra prevista em `§35.3`; `VARBINARY` é de tamanho variável, então a folga não custa armazenamento. Sal maior não acrescentaria segurança — o HMAC reduz qualquer chave maior que seu bloco de 64 bytes a um digest de 32.
+>
+> Regras de manuseio (implementadas em F1.3.1, ADR-0002): gerado pela plataforma, **fora de mass assignment**, **nunca serializado** e **imutável após a criação** — trocar o sal invalida silenciosamente todas as identity keys já gravadas, e rotação exige recálculo em lote (F10.3).
 
 ##### 7.1.1 Contrato de `tenants.settings`
 

@@ -1,94 +1,225 @@
+# =============================================================================
+# Fronteiras modulares verificadas por Deptrac (ARCHITECTURE.md §8, §9 e §5.4).
+#
+# Revisto na F1.3.1. A configuração anterior reportava
+# `Violations 0 / Allowed 0 / Uncovered 0`: nenhuma dependência era avaliada,
+# porque as únicas dependências reais do projeto são INTERNAS ao Core e o Core
+# inteiro estava numa só camada — e dependência dentro da mesma camada não é
+# analisada. O verde não significava "arquitetura respeitada", significava
+# "nada foi olhado".
+#
+# Duas mudanças corrigem isso:
+#
+#   1. O Core é decomposto nas camadas que ARCHITECTURE.md §5.4 define
+#      (Contracts, Domain, Application, Infrastructure). A proibição #6 —
+#      Domain não depende de mais nada — passa a ser verificada por ferramenta,
+#      não só pelo teste léxico.
+#
+#   2. `ruleset` é escrito na sintaxe que o Deptrac realmente lê:
+#      `<camada>: [camadas permitidas]`. A lista de objetos com `name`/`allow`
+#      usada antes não é formato de Deptrac; o efeito prático era "nenhuma
+#      camada pode depender de nada", que passava por acidente enquanto não
+#      existia dependência entre módulos e reprovaria a primeira dependência
+#      LEGÍTIMA de §8.1.
+#
+# Regra estrutural de §5.4: um módulo só importa `OutroModulo\Contracts\*`.
+# É por isso que as permissões abaixo apontam sempre para camadas `*Contracts`.
+# =============================================================================
+
 deptrac:
   paths:
+    - app
     - modules
 
   layers:
-    - name: Core
+    # -------------------------------------------------------------------------
+    # Core — decomposto por camada interna.
+    # -------------------------------------------------------------------------
+    - name: CoreContracts
       collectors:
         - type: directory
-          regex: ^modules/Core/
+          value: modules/Core/Contracts/
+
+    - name: CoreDomain
+      collectors:
+        - type: directory
+          value: modules/Core/Domain/
+
+    - name: CoreApplication
+      collectors:
+        - type: directory
+          value: modules/Core/Application/
+
+    - name: CoreInfrastructure
+      collectors:
+        - type: directory
+          value: modules/Core/Infrastructure/
+
+    - name: CoreComposition
+      collectors:
+        # Raiz do módulo: o ServiceProvider, que é o ponto de composição e por
+        # definição enxerga todas as camadas internas do próprio módulo.
+        - type: directory
+          value: modules/Core/[A-Za-z]+ServiceProvider\.php$
+
+    - name: ModuleDatabase
+      collectors:
+        # Migrations são classes anônimas de infraestrutura de esquema; não
+        # participam do grafo de dependências entre módulos.
+        - type: directory
+          value: modules/.*/Database/
+
+    # -------------------------------------------------------------------------
+    # Demais módulos — ainda estruturais (F2 em diante os preenche).
+    # -------------------------------------------------------------------------
+    - name: IntelligenceContracts
+      collectors:
+        - type: directory
+          value: modules/Intelligence/[A-Za-z]+/Contracts/
 
     - name: Intelligence
       collectors:
         - type: directory
-          regex: ^modules/Intelligence/
+          value: modules/Intelligence/
+
+    - name: MeasurementContracts
+      collectors:
+        - type: directory
+          value: modules/Measurement/Contracts/
 
     - name: Measurement
       collectors:
         - type: directory
-          regex: ^modules/Measurement/
+          value: modules/Measurement/
 
-    - name: Integration
+    - name: IntegrationLayer
       collectors:
         - type: directory
-          regex: ^modules/Integration/
+          value: modules/Integration/
 
     - name: Verticals
       collectors:
         - type: directory
-          regex: ^modules/Verticals/
+          value: modules/Verticals/
 
-    - name: OpportunityIntelligence
+    # -------------------------------------------------------------------------
+    # Casca da aplicação. Não é módulo: hospeda health check, heartbeat e o
+    # esqueleto do Laravel.
+    # -------------------------------------------------------------------------
+    - name: App
       collectors:
         - type: directory
-          regex: ^modules/Intelligence/Opportunity/
+          value: app/
 
-    - name: OpportunityContracts
+    # -------------------------------------------------------------------------
+    # Framework e bibliotecas de terceiro.
+    #
+    # Existe como camada para que a proibição #6 (Domain puro) seja verificada
+    # por FERRAMENTA, e não apenas pelo teste que varre `use` com expressão
+    # regular. Sem esta camada, uma dependência do Domain para o Eloquent
+    # apareceria como "uncovered" — contada, e ignorada.
+    # -------------------------------------------------------------------------
+    - name: Framework
       collectors:
-        - type: directory
-          regex: ^modules/Intelligence/Opportunity/Contracts/
+        - type: classNameRegex
+          value: '#^Illuminate\\#'
+        - type: classNameRegex
+          value: '#^Symfony\\#'
+        - type: classNameRegex
+          value: '#^Laravel\\#'
+        - type: classNameRegex
+          value: '#^Carbon\\#'
+        - type: classNameRegex
+          value: '#^Psr\\#'
 
   ruleset:
-    # PROHIBITION #1 & #2: Core isolation — can NEVER import anything
-    - name: "Core cannot import Intelligence (§8.1)"
-      layer: Core
-      dependsOn: Intelligence
-      allow: false
+    # --- Core: camadas internas -----------------------------------------------
 
-    - name: "Core cannot import Measurement (§8.1)"
-      layer: Core
-      dependsOn: Measurement
-      allow: false
+    # Proibição #6 (§9): Domain é puro. Não depende de Application, de
+    # Infrastructure nem de nada fora do próprio módulo.
+    CoreDomain: ~
 
-    - name: "Core cannot import Verticals (§8.1)"
-      layer: Core
-      dependsOn: Verticals
-      allow: false
+    # Casos de uso orquestram domínio e persistência.
+    #
+    # A dependência para CoreInfrastructure é o acoplamento das Actions ao model
+    # Eloquent, herdado da F1.3. ARCHITECTURE.md §5.4 restringe importação
+    # ENTRE módulos, não dentro de um; a dependência é legítima hoje e está
+    # registrada como dívida (TD-20) para virar repositório em Contracts quando
+    # houver o segundo consumidor.
+    CoreApplication:
+      - Framework
+      - CoreDomain
+      - CoreContracts
+      - CoreInfrastructure
 
-    # Intelligence domains can import Core Contracts and Measurement outcomes
-    - name: "Intelligence cannot import Verticals"
-      layer: Intelligence
-      dependsOn: Verticals
-      allow: false
+    CoreInfrastructure:
+      - Framework
+      - CoreDomain
+      - CoreApplication
+      - CoreContracts
 
-    # Measurement: Core + Opportunity Intelligence Contracts only (§8.1 row Measurement)
-    - name: "Measurement cannot import Intelligence (except Opportunity Contracts)"
-      layer: Measurement
-      dependsOn: Intelligence
-      allow: false
+    CoreComposition:
+      - Framework
+      - CoreDomain
+      - CoreApplication
+      - CoreInfrastructure
+      - CoreContracts
 
-    - name: "Measurement can import Opportunity Contracts (§8.1)"
-      layer: OpportunityIntelligence
-      dependsOn: OpportunityContracts
-      allow: true
+    # Contracts é a superfície pública: não depende de implementação.
+    CoreContracts:
+      - CoreDomain
 
-    - name: "Measurement cannot import Verticals"
-      layer: Measurement
-      dependsOn: Verticals
-      allow: false
+    ModuleDatabase:
+      - Framework
 
-    # Integration: Core only
-    - name: "Integration cannot import Intelligence"
-      layer: Integration
-      dependsOn: Intelligence
-      allow: false
+    # --- Módulos de inteligência ---------------------------------------------
+    # §8.1: dependem do Core e leem outcomes de Measurement — sempre via Contracts.
+    Intelligence:
+      - Framework
+      - CoreContracts
+      - IntelligenceContracts
+      - MeasurementContracts
 
-    - name: "Integration cannot import Measurement"
-      layer: Integration
-      dependsOn: Measurement
-      allow: false
+    IntelligenceContracts:
+      - Framework
+      - CoreContracts
 
-    - name: "Integration cannot import Verticals"
-      layer: Integration
-      dependsOn: Verticals
-      allow: false
+    # --- Measurement ---------------------------------------------------------
+    # §8.1: Core mais os Contracts de Opportunity Intelligence (referência de
+    # predição). A regra anterior nomeava as camadas erradas — dizia
+    # `OpportunityIntelligence depende de OpportunityContracts` e não
+    # mencionava Measurement em lugar nenhum.
+    Measurement:
+      - Framework
+      - CoreContracts
+      - MeasurementContracts
+      - IntelligenceContracts
+
+    MeasurementContracts:
+      - Framework
+      - CoreContracts
+
+    # --- Integration ---------------------------------------------------------
+    # §8.1: apenas Core.
+    IntegrationLayer:
+      - Framework
+      - CoreContracts
+
+    # --- Verticais -----------------------------------------------------------
+    # §8.1: Core, Intelligence e Measurement — nunca outro vertical.
+    Verticals:
+      - Framework
+      - CoreContracts
+      - IntelligenceContracts
+      - MeasurementContracts
+
+    # --- Casca da aplicação --------------------------------------------------
+    # Pode compor módulos pela superfície pública deles, nunca pelo interior.
+    App:
+      - Framework
+      - CoreContracts
+      - IntelligenceContracts
+      - MeasurementContracts
+
+    # Camada terminal: o framework nao depende deste projeto.
+    Framework: ~

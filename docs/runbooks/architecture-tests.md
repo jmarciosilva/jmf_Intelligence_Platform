@@ -8,11 +8,17 @@ Run all checks in the container:
 
 ```bash
 # Inside container (via docker compose exec)
-composer test                  # Run full test suite including architecture tests
+composer test                  # Full suite: Unit + Feature + Architecture
+php artisan test --testsuite=Architecture   # Architecture suite only
 composer architecture          # Run Deptrac only
 composer analyse               # Run PHPStan static analysis
 composer lint:check            # Check code style compliance
 ```
+
+> Until F1.3.1 this section claimed `composer test` ran the architecture tests, and it did not:
+> `phpunit.xml` registered only the `Unit` and `Feature` suites, and CI invoked the five architecture
+> files by explicit path. A new architecture test would silently not run until someone edited the
+> workflow. `tests/Architecture` is now a first-class testsuite, and CI selects it by name.
 
 Or from your host (using docker compose):
 
