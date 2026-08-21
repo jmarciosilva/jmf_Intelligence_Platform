@@ -1,0 +1,53 @@
+# Exceções lexicais do Core — valores de enum explicitamente permitidos
+#
+# Fonte ÚNICA e versionada da allowlist consumida por
+# tests/Architecture/CoreLexicalTest.php. `SYSTEM_DESIGN §4.4` documenta a mesma
+# lista em forma de tabela, e há teste que reprova se as duas divergirem — a
+# duplicação existe para leitura humana, e é verificada, não silenciosa.
+#
+# ---------------------------------------------------------------------------
+# O QUE ESTE ARQUIVO AUTORIZA, E O QUE NÃO AUTORIZA
+#
+# D-10 decidiu o princípio: vocabulário setorial é permitido como VALOR de enum
+# e proibido como ESTRUTURA. D-28 fixou o mecanismo: a exceção vale para a
+# declaração do case do enum — nome e valor juntos — e para o literal do valor.
+# Em qualquer outro lugar o termo continua proibido dentro de `modules/Core`:
+#
+#   permitido   case Affiliate = 'affiliate';        (declaração de case)
+#   permitido   'affiliate'                          (literal do valor)
+#
+#   PROIBIDO    class AffiliateResolver              (nome de classe)
+#   PROIBIDO    namespace Jmf\Core\Affiliate          (namespace)
+#   PROIBIDO    modules/Core/Affiliate/               (diretório)
+#   PROIBIDO    $affiliateId                          (identificador)
+#   PROIBIDO    // trata o caso affiliate             (comentário)
+#
+# A allowlist é por VALOR EXATO, nunca por termo: autorizar `cart_added` não
+# autoriza `cart`. Antes da D-28 as três exceções com sufixo passavam por
+# acidente — `\bcart\b` não casa dentro de `cart_added` porque `_` é caractere
+# de palavra —, e `offer` e `contract`, que são valores isolados, teriam
+# reprovado na F2.7.
+#
+# Acrescentar linha aqui é DECISÃO NORMATIVA: exige entrada no Decision Log e
+# atualização de `SYSTEM_DESIGN §4.4`. Nunca por omissão, nunca por conveniência
+# de implementação.
+# ---------------------------------------------------------------------------
+
+# valor de transactions.kind — estágio econômico universal (§4.4)
+offer
+
+# valor de transactions.kind e conversions.type — universal (§4.4)
+contract
+
+# valor de product_interactions.intent_type — dado, não estrutura (§4.4)
+quote_requested
+
+# valor de product_interactions.intent_type — D-10; `cart` continua proibido
+cart_added
+
+# valor de product_interactions.intent_type — §4.4; `checkout` continua proibido
+checkout_started
+
+# valor de applications.type (ApplicationType) — D-28; origem declarada de dado,
+# não vertical acoplado ao Core. `affiliate` como estrutura continua proibido.
+affiliate

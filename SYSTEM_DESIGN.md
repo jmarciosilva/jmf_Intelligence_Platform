@@ -484,8 +484,22 @@ feira · favorite · favorito · frete · pedido
 | `cart_added` | **valor** de `product_interactions.intent_type` | Dado, não estrutura (**D-10**) — `cart` como *conceito ou estrutura* continua proibido |
 | `checkout_started` | **valor** de `product_interactions.intent_type` | Idem — `checkout` como *conceito* continua proibido |
 | `contract` | **valor** de `transactions.kind` e `conversions.type` | Universal |
+| `affiliate` | **valor** de `applications.type` (`ApplicationType`) | Origem declarada de dado, não vertical acoplado ao Core (**D-28**) — `affiliate` como *estrutura, namespace ou diretório* continua proibido |
 
-O teste varre **nome de classe, nome de arquivo, nome de tabela, nome de coluna, nome de rota, constante e valor de enum estrutural** em `modules/Core`. Valores de enum listados na tabela acima são a única exceção, e ela é explícita no próprio teste.
+O teste varre **nome de classe, nome de arquivo, nome de tabela, nome de coluna, nome de rota, constante e valor de enum estrutural** em `modules/Core`. Valores de enum listados na tabela acima são a única exceção.
+
+**Onde a allowlist vive** *(revisto em D-28)*. A fonte única e versionada é
+`docs/glossary/allowed-core-enum-values.txt`, consumida diretamente por
+`tests/Architecture/CoreLexicalTest.php`; as linhas marcadas como **valor** na tabela acima existem
+para leitura humana e há teste que reprova se as duas listas divergirem. Antes da D-28 a tabela era
+apenas prosa — o teste **não tinha mecanismo de exceção algum**, e as três exceções com sufixo
+(`quote_requested`, `cart_added`, `checkout_started`) passavam por acidente do `\b` do regex, já que
+`_` é caractere de palavra. `offer` e `contract`, que são valores isolados, teriam reprovado em F2.7.
+
+**A exceção é por valor exato, e cobre a declaração do case do enum — nome e valor juntos — mais o
+literal do valor.** Autorizar `cart_added` não autoriza `cart`. Em qualquer outro lugar do
+`modules/Core` — nome de classe, namespace, diretório, identificador ou comentário — o termo
+continua proibido.
 
 ---
 

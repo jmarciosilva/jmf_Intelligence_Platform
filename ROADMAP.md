@@ -5188,6 +5188,7 @@ Registro das decisões que este roadmap consumiu ou precisou tomar. **Decisões 
 | **D-25** | Origem dos eventos do adapter se a Feira atrasar | ✅ Resolvida *(v1.1)* | Gerador de eventos sintéticos **respeitando o mesmo contrato de entrada** do adapter. Permite construir F3–F8 e trocar a origem depois sem alterar uma linha do tradutor. F8.5 só é declarada concluída com **dado real**. | F2.11 | Risco R19 |
 | **D-26** | Tamanho e forma de armazenamento de `tenants.identity_salt` | ✅ Resolvida *(F1.3.1)* | Sal de **32 bytes** crus, guardado **cifrado** com a cifra autenticada do Laravel; coluna **`VARBINARY(512)`**. O `VARBINARY(255)` que `SYSTEM_DESIGN §7.1` trazia era incompatível com o `cifrado` da própria linha — o envelope cifrado de 32 bytes ocupa 256 caracteres. **`§7.1` foi atualizado** e não há divergência remanescente. Ver detalhamento abaixo. | F2.9, F10.3 | Auditoria pós-F1.3 |
 | **D-27** | Anatomia do módulo Core: layout plano × submódulo | ✅ Resolvida — **decisão humana** *(F1.4-0)* | As camadas do Core vivem **dentro de um submódulo**, como `SYSTEM_DESIGN §4` e o `GLOSSARY` já determinavam: `modules/Core/Tenancy/{Domain,Application,Infrastructure}/`. Os 13 artefatos de tenancy da F1.3 foram migrados do layout plano antes de a F1.4 acrescentar código novo. Ver detalhamento abaixo. | F1.4, F1.6, F2.1, F2.5 | Planejamento da F1.4 |
+| **D-28** | Allowlist lexical para valores de enum setoriais no Core | ✅ Resolvida — **decisão humana** *(F1.4-B)* | `affiliate` é ratificado como **valor** de `applications.type`. A barreira lexical passa a distinguir termo usado como ESTRUTURA de termo usado como VALOR autorizado, com allowlist versionada em `docs/glossary/allowed-core-enum-values.txt`. Ver detalhamento abaixo. | F1.4-B, F2.5, F2.7 | Bloqueio apurado na F1.4-B |
 
 ### F0.1 — Fechamento das decisões de produto *(executada; ver status da subfase)*
 
@@ -5530,6 +5531,71 @@ de ser 0 — o que `DeptracEnforcementTest` reprova.
   Registrado como **TD-22**. **A F1.4 nasce usando `Str::uuid7()`.**
 - `CreateTenantAction` faz a checagem de idempotência fora da transação (P1-5 da auditoria).
   Registrado como **TD-23**. **A F1.4 não pode copiar esse padrão.**
+
+### D-28 — Allowlist lexical para valores de enum setoriais no Core
+
+**Problema.** A F1.4-B parou antes da primeira classe. `SYSTEM_DESIGN §7.1` e o ROADMAP especificam,
+os dois, que `ApplicationType` inclui o valor **`affiliate`** — e `SYSTEM_DESIGN §4.4` lista
+`affiliate` entre os termos proibidos em `modules/Core`, declarando que as exceções são *"verificadas
+como allowlist explícita, **nunca por omissão**"*. `affiliate` não constava da tabela de exceções.
+
+Divergência **entre duas seções da mesma fonte normativa**, provada antes de qualquer decisão:
+
+```text
+⨯ core module does not contain forbidden terms
+  .../Tenancy/Infrastructure/Enums/ApplicationType.php contains forbidden term: affiliate
+```
+
+**Relação com D-10.** O princípio já estava decidido: *"vocabulário setorial como **valor** de enum:
+permitido; como **estrutura**: proibido"*. `affiliate` como valor de `applications.type` é exatamente
+o caso que D-10 autoriza — a entrada apenas nunca foi acrescentada à allowlist quando `§7.1` foi
+escrito. **D-10 não é reescrita por esta decisão**; D-28 é o mecanismo que faltava para aplicá-la.
+
+**Segundo achado, maior que o primeiro.** Ao investigar, apurou-se que o `CoreLexicalTest` **não
+implementava mecanismo de exceção algum**, apesar de `§4.4` afirmar que a tabela era "explícita no
+próprio teste". As três exceções com sufixo passavam por **acidente**: `\bcart\b` não casa dentro
+de `cart_added` porque `_` é caractere de palavra. `offer` e `contract`, valores isolados de
+`transactions.kind`, teriam reprovado em **F2.7** — a barreira quebraria mesmo sem `affiliate`.
+
+E a varredura tinha um buraco simétrico: `\b` também não enxerga limite **dentro** de um
+identificador. `AffiliateResolver`, `$affiliateId` e `SellerService` atravessavam a barreira intactos
+— vocabulário de setor entrando como estrutura, que é precisamente o que a proibição #3 existe para
+impedir. Apanhado pela prova negativa desta decisão.
+
+**Decisão — humana, tomada em 21/08/2026.** Opção A: ratificar a exceção e corrigir a barreira.
+
+1. `affiliate` entra na tabela de `§4.4` como **valor** de `applications.type`.
+2. A allowlist passa a ter **fonte única versionada**: `docs/glossary/allowed-core-enum-values.txt`.
+   A tabela de `§4.4` continua existindo para leitura humana, e há teste que reprova se as duas
+   divergirem — a duplicação é verificada, não silenciosa.
+3. A exceção é **por valor exato** e cobre a declaração do case do enum — nome e valor juntos — mais
+   o literal do valor. Autorizar `cart_added` não autoriza `cart`.
+4. A varredura separa identificadores CamelCase antes de aplicar o limite de palavra. O `_` é
+   preservado de propósito: quebrar nele transformaria toda exceção com sufixo em violação.
+
+**Limite da exceção.** Vale para o valor, nunca para a estrutura. Continua proibido em
+`modules/Core`: nome de classe, namespace, diretório, identificador e comentário.
+
+| Uso | Antes da D-28 | Depois |
+|---|---|---|
+| `case Affiliate = 'affiliate';` | reprovava | **permitido** |
+| `'affiliate'` como literal | reprovava | **permitido** |
+| `class AffiliateResolver` | **passava** — falha da barreira | reprova |
+| `$affiliateId` | **passava** — falha da barreira | reprova |
+| `modules/Core/Affiliate/` | reprovava | reprova |
+| `'cart'` cru | reprovava | reprova |
+| `'cart_added'` | passava por acidente do `\b` | **permitido por allowlist** |
+
+**Provas negativas**, aplicadas e revertidas: sete cenários, cobrindo valor com e sem allowlist,
+nome de classe, identificador camelCase, diretório, literal não autorizado e valor autorizado.
+
+**Acrescentar linha à allowlist é decisão normativa** — exige entrada neste log e atualização de
+`§4.4`. Nunca por omissão, nunca por conveniência de implementação.
+
+**Nota sobre `offer` e `contract`:** estão na tabela de `§4.4` e **não** na lista lexical de
+proibidos — `ARCHITECTURE §3.3` os restringe por semântica, não por léxico. São entradas hoje
+inertes e legítimas, e por isso o teste exige que *alguma* entrada da allowlist seja efetiva, não
+todas.
 
 ### Como registrar uma decisão nova
 
