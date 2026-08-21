@@ -6,9 +6,9 @@ namespace Jmf\Core;
 
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
-use Jmf\Core\Application\TenantContext;
-use Jmf\Core\Infrastructure\Console\Commands\CreateTenantCommand;
-use Jmf\Core\Infrastructure\Queue\TenantContextLifecycle;
+use Jmf\Core\Tenancy\Application\TenantContext;
+use Jmf\Core\Tenancy\Infrastructure\Console\Commands\CreateTenantCommand;
+use Jmf\Core\Tenancy\Infrastructure\Queue\TenantContextLifecycle;
 
 class CoreServiceProvider extends ServiceProvider
 {

@@ -1,10 +1,10 @@
 <?php
 
-namespace Jmf\Core\Application\Actions;
+namespace Jmf\Core\Tenancy\Application\Actions;
 
-use Jmf\Core\Domain\Events\TenantSuspended;
-use Jmf\Core\Infrastructure\Enums\TenantStatus;
-use Jmf\Core\Infrastructure\Models\Tenant;
+use Jmf\Core\Tenancy\Domain\Events\TenantSuspended;
+use Jmf\Core\Tenancy\Infrastructure\Enums\TenantStatus;
+use Jmf\Core\Tenancy\Infrastructure\Models\Tenant;
 
 class SuspendTenantAction
 {

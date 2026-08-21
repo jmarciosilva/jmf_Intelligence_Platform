@@ -188,11 +188,14 @@ docker compose exec app ./vendor/bin/phpstan analyse
 
 **Configuration:** `phpstan.neon` (root)
 
-**Scope:** Analyzes only:
-- `modules/Core/Domain`, `modules/Core/Application`, `modules/Core/Contracts`
-- `modules/Intelligence/*/Domain`, `modules/Intelligence/*/Application`, `modules/Intelligence/*/Contracts`
-- `modules/Measurement/Domain`, `modules/Measurement/Application`, `modules/Measurement/Contracts`
-- `modules/Verticals/*/Domain`, `modules/Verticals/*/Application`, `modules/Verticals/*/Contracts`
+**Scope** (as declared in `phpstan.neon` — whole module trees, not per-layer paths):
+- `modules/Core` — including `Core/Tenancy/{Domain,Application,Infrastructure}` (D-27)
+- `modules/Intelligence`, `modules/Measurement`, `modules/Integration`, `modules/Verticals`
+- `app`
+
+> This list previously named `modules/Core/Domain` and `modules/Core/Application` — paths that
+> described neither the `phpstan.neon` in force nor, after **D-27**, the directory layout. Core
+> layers live inside a submodule: `modules/Core/Tenancy/Domain`, and so on.
 
 **Level:** 8 (strictest)
 

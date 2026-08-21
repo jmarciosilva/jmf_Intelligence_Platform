@@ -1,8 +1,8 @@
 <?php
 
-namespace Jmf\Core\Application;
+namespace Jmf\Core\Tenancy\Application;
 
-use Jmf\Core\Infrastructure\Models\Tenant;
+use Jmf\Core\Tenancy\Infrastructure\Models\Tenant;
 
 class TenantResolver
 {

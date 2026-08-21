@@ -32,7 +32,7 @@
 | ✅ | Concluído |
 | ⚠️ | Bloqueado |
 
-**F0.1 está ✅ Concluída** — todo o escopo declarado da subfase tem registro, incluindo **D-06** (modelo de cobrança), respondida por **decisão humana** em 18/08/2026: métrica comercial principal **ACP — Active Customer Profiles**, com volume de eventos como métrica secundária de *fair use*. **F0.2 está ✅ Concluída** — `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt` produzidos em 18/08/2026, com os três critérios de aceite atendidos. **F0.3 está ✅ Concluída** — 23 JSON Schemas (1 envelope + 22 eventos da classe A) em `docs/events/v1/`, com README do catálogo e 101 exemplos, produzidos em 18/08/2026. **F0.4 está ✅ Concluída** — `docs/FOUNDATION_ACCEPTANCE.md` produzido em 18/08/2026: cenário de aceite ponta a ponta determinístico, 18 condições PASS/FAIL, matriz de rastreabilidade sem lacunas e SLOs extraídos das fontes. **F0.5 está ✅ Concluída** — `docs/openapi/v1.yaml` produzido em 18/08/2026: OpenAPI 3.1 com **45 paths** e **46 operações**, exatamente as rotas de `SYSTEM_DESIGN §23.2`, nenhuma a mais e nenhuma a menos. **A FASE 0 está ✅ CONCLUÍDA** — as cinco subfases F0.1 a F0.5 entregues e validadas. **F1.1 está ✅ Concluída** — ambiente Docker de 6 serviços no ar com health checks verdes, Laravel 12.67 sobre PHP 8.3.33, `/health/live` e `/health/ready` respondendo, suíte de 15 testes verde **dentro do container** e CI configurado (build + testes + lint OpenAPI + scan de segredos). **F1.2 está ✅ Concluída** — estrutura modular com 5 módulos principais, 13 ServiceProviders registrados, Deptrac 0 violações, PHPStan nível 8 limpo, 14/14 barreiras arquiteturais com ProhibitionFixturesTest executáveis, 47 testes com 157 assertions, Reactor/Pint/CI estendido. **F1.3 está ✅ Concluída, e só passou a estar depois da F1.3.1** — a subfase foi declarada concluída em 18/08/2026 sem que a migration de `tenants` fosse descoberta pelo `migrate` e com o contexto de tenant em estado estático de processo; a auditoria de 21/08/2026 apurou, e a **F1.3.1 — Multi-Tenant Foundation Hardening** fechou: 106 testes verdes em ambiente limpo, Deptrac avaliando 81 dependências reais, barreiras arquiteturais falháveis e suíte hermética em banco dedicado. A **FASE 1** está 🚧 Em andamento com F1.1, F1.2, F1.3 e F1.3.1 concluídas; F1.4 a F1.11 permanecem em **⬜ Não iniciado**. O status é atualizado **neste arquivo** conforme a execução avança — o ROADMAP é documento vivo, não fotografia.
+**F0.1 está ✅ Concluída** — todo o escopo declarado da subfase tem registro, incluindo **D-06** (modelo de cobrança), respondida por **decisão humana** em 18/08/2026: métrica comercial principal **ACP — Active Customer Profiles**, com volume de eventos como métrica secundária de *fair use*. **F0.2 está ✅ Concluída** — `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt` produzidos em 18/08/2026, com os três critérios de aceite atendidos. **F0.3 está ✅ Concluída** — 23 JSON Schemas (1 envelope + 22 eventos da classe A) em `docs/events/v1/`, com README do catálogo e 101 exemplos, produzidos em 18/08/2026. **F0.4 está ✅ Concluída** — `docs/FOUNDATION_ACCEPTANCE.md` produzido em 18/08/2026: cenário de aceite ponta a ponta determinístico, 18 condições PASS/FAIL, matriz de rastreabilidade sem lacunas e SLOs extraídos das fontes. **F0.5 está ✅ Concluída** — `docs/openapi/v1.yaml` produzido em 18/08/2026: OpenAPI 3.1 com **45 paths** e **46 operações**, exatamente as rotas de `SYSTEM_DESIGN §23.2`, nenhuma a mais e nenhuma a menos. **A FASE 0 está ✅ CONCLUÍDA** — as cinco subfases F0.1 a F0.5 entregues e validadas. **F1.1 está ✅ Concluída** — ambiente Docker de 6 serviços no ar com health checks verdes, Laravel 12.67 sobre PHP 8.3.33, `/health/live` e `/health/ready` respondendo, suíte de 15 testes verde **dentro do container** e CI configurado (build + testes + lint OpenAPI + scan de segredos). **F1.2 está ✅ Concluída** — estrutura modular com 5 módulos principais, 13 ServiceProviders registrados, Deptrac 0 violações, PHPStan nível 8 limpo, 14/14 barreiras arquiteturais com ProhibitionFixturesTest executáveis, 47 testes com 157 assertions, Reactor/Pint/CI estendido. **F1.3 está ✅ Concluída, e só passou a estar depois da F1.3.1** — a subfase foi declarada concluída em 18/08/2026 sem que a migration de `tenants` fosse descoberta pelo `migrate` e com o contexto de tenant em estado estático de processo; a auditoria de 21/08/2026 apurou, e a **F1.3.1 — Multi-Tenant Foundation Hardening** fechou: 106 testes verdes em ambiente limpo, Deptrac avaliando 81 dependências reais, barreiras arquiteturais falháveis e suíte hermética em banco dedicado. **F1.4-0 — Core Tenancy namespace alignment está ✅ Concluída** (21/08/2026): decisão **D-27** aprovada e implementada, com os 13 artefatos de tenancy migrados do layout plano para `Jmf\Core\Tenancy`, barreira arquitetural contra regressão e **nenhuma alteração funcional**. A **FASE 1** está 🚧 Em andamento com F1.1, F1.2, F1.3, F1.3.1 e F1.4-0 concluídas; **a F1.4 não foi iniciada funcionalmente** — não existe tabela `applications`, model, action nem evento — e F1.5 a F1.11 permanecem em **⬜ Não iniciado**. O status é atualizado **neste arquivo** conforme a execução avança — o ROADMAP é documento vivo, não fotografia.
 
 ### Contrato de uma subfase
 
@@ -636,7 +636,7 @@ Restrições permanentes, válidas de **F1.1 até F10.7**, derivadas de `ARCHITE
 **P0.2 — ciclo de vida do contexto de tenant.**
 O estado saiu da propriedade estática e passou a viver numa **instância registrada com `scoped()`** no container. A fachada estática (`TenantContext::set()`, `::tenantId()`) foi preservada: é a API documentada na ADR-0002 e a única forma de o global scope de `BelongsToTenant` alcançar o contexto de dentro do closure de boot de um model.
 
-Sobre isso, `Jmf\Core\Infrastructure\Queue\TenantContextLifecycle` escuta os **quatro** eventos de job:
+Sobre isso, `Jmf\Core\Tenancy\Infrastructure\Queue\TenantContextLifecycle` escuta os **quatro** eventos de job:
 
 ```
 JobProcessing        → guarda o contexto vigente e ZERA
@@ -760,6 +760,10 @@ O tamanho e a coluna foram decididos e registrados em **D-26** — a decisão pr
 ---
 
 #### F1.4 — Applications ⬜
+
+> **F1.4-0 — Core Tenancy namespace alignment: ✅ concluída** (D-27). O submódulo `Jmf\Core\Tenancy` existe e os artefatos da F1.3 já vivem nele, então os artefatos desta subfase nascem em `modules/Core/Tenancy/{Domain,Application,Infrastructure}/`. **A F1.4 em si permanece ⬜ não iniciada.**
+>
+> Ratificado no planejamento: **G2** não implementar transição `paused → active`; **G3** `settings` sem contrato de chaves; **G4** não criar `vertical_module`, ausente do DDL de `§7.1`; **G5** não criar `ApplicationPaused`. Ver também **TD-22** (a F1.4 usa `Str::uuid7()`) e **TD-23** (a F1.4 não copia a idempotência não-concorrente do Tenant).
 
 **Objetivo:** implementar `Application` como origem de dados, namespace de IDs externos e escopo de credencial.
 
@@ -5121,6 +5125,7 @@ Registro das decisões que este roadmap consumiu ou precisou tomar. **Decisões 
 | **D-24** | Tipos de oportunidade implementados na Foundation | ✅ Resolvida *(v1.1)* | **`CustomerOpportunity`** (subtipos `reactivation` e `intent_not_converted`) e **`RetentionOpportunity`**. `RenewalOpportunity` **removida** — renovação não é necessidade natural de um marketplace. O enum contém apenas os tipos implementados; nada de classe vazia "para o futuro". | F6.1, F6.3 | Este roadmap |
 | **D-25** | Origem dos eventos do adapter se a Feira atrasar | ✅ Resolvida *(v1.1)* | Gerador de eventos sintéticos **respeitando o mesmo contrato de entrada** do adapter. Permite construir F3–F8 e trocar a origem depois sem alterar uma linha do tradutor. F8.5 só é declarada concluída com **dado real**. | F2.11 | Risco R19 |
 | **D-26** | Tamanho e forma de armazenamento de `tenants.identity_salt` | ✅ Resolvida *(F1.3.1)* | Sal de **32 bytes** crus, guardado **cifrado** com a cifra autenticada do Laravel; coluna **`VARBINARY(512)`**. O `VARBINARY(255)` que `SYSTEM_DESIGN §7.1` trazia era incompatível com o `cifrado` da própria linha — o envelope cifrado de 32 bytes ocupa 256 caracteres. **`§7.1` foi atualizado** e não há divergência remanescente. Ver detalhamento abaixo. | F2.9, F10.3 | Auditoria pós-F1.3 |
+| **D-27** | Anatomia do módulo Core: layout plano × submódulo | ✅ Resolvida — **decisão humana** *(F1.4-0)* | As camadas do Core vivem **dentro de um submódulo**, como `SYSTEM_DESIGN §4` e o `GLOSSARY` já determinavam: `modules/Core/Tenancy/{Domain,Application,Infrastructure}/`. Os 13 artefatos de tenancy da F1.3 foram migrados do layout plano antes de a F1.4 acrescentar código novo. Ver detalhamento abaixo. | F1.4, F1.6, F2.1, F2.5 | Planejamento da F1.4 |
 
 ### F0.1 — Fechamento das decisões de produto *(executada; ver status da subfase)*
 
@@ -5406,6 +5411,64 @@ criando a coluna errada para em seguida alterá-la — history theater, não his
 usa `AES-256-CBC` (o padrão do Laravel). A divergência é anterior a esta decisão e não é específica
 do sal — atinge toda cifra de PII. Registrada para decisão própria antes de F2.9.
 
+### D-27 — As camadas do Core vivem dentro de um submódulo
+
+**Contexto.** `SYSTEM_DESIGN §4` desenha o módulo Core como `Contracts/` na raiz mais um submódulo
+por área — `Tenancy/`, `Identity/`, `Ingestion/`, `CanonicalData/`, `Platform/` —, cada um com suas
+camadas. O `GLOSSARY §2.1` repete, para as duas entidades de tenancy: *"Onde vive:
+`Jmf\Core\Tenancy`"*.
+
+A F1.3 implementou no layout **plano**: `modules/Core/{Domain,Application,Infrastructure}`. O
+diretório `modules/Core/Tenancy/` ficou versionado e vazio — alguém começou a estrutura certa e não
+a usou.
+
+**Por que decidir antes da F1.4, e não depois.** A F1.4 precisa colocar `Application` em algum
+lugar. Continuar no plano aprofunda a divergência e transforma `Core/Domain` num depósito comum de
+Tenancy, Identity, Ingestion e CanonicalData até F2.5. O custo do movimento cresce a cada subfase:
+13 arquivos hoje, o dobro depois de F2.5, e num diff em que ninguém separa mudança de estrutura de
+mudança de comportamento.
+
+**Decisão — humana, tomada em 21/08/2026.** Migrar agora, antes de a F1.4 escrever a primeira
+classe. A migração é a subfase **F1.4-0**, commitada sozinha.
+
+| | Antes | Depois |
+|---|---|---|
+| Model | `Jmf\Core\Infrastructure\Models\Tenant` | `Jmf\Core\Tenancy\Infrastructure\Models\Tenant` |
+| Contexto | `Jmf\Core\Application\TenantContext` | `Jmf\Core\Tenancy\Application\TenantContext` |
+| Exceção | `Jmf\Core\Domain\TenantContextMissingException` | `Jmf\Core\Tenancy\Domain\TenantContextMissingException` |
+
+**O que NÃO se moveu, e por quê.**
+
+- `CoreServiceProvider.php` — raiz de composição do módulo; `§4` o posiciona na raiz do Core.
+- `Core/Database/migrations/` — `§4` posiciona `Database/` **no nível do Core**, não por submódulo.
+  Mover quebraria o caminho já registrado no provider e o histórico da migration.
+- `tests/` — vivem na raiz do repositório e já estão organizados por conceito em
+  `tests/Feature/Tenancy/`. Movê-los para `modules/Core/Tests/` é questão estrutural distinta da
+  D-27 e mexeria nas testsuites; apenas os `use` foram atualizados.
+
+**Nenhuma alteração funcional.** Não se tocou em regra de negócio, `identity_salt`, ciclo de vida do
+tenant, limpeza de fila, global scope, mass assignment, transações, semântica de migration ou regras
+de status. Só declaração de namespace, `use`, caminho e configuração de ferramenta.
+
+**Barreira contra regressão.** `tests/Architecture/CoreSubmoduleLayoutTest.php` reprova se
+`modules/Core/{Domain,Application,Infrastructure}` voltar a existir, se alguma classe do Core ficar
+fora de `<Submódulo>/<Camada>/`, se algum namespace deixar de espelhar o diretório, ou se um
+artefato de tenancy sair do lugar que o GLOSSARY declara. Provado por mutação: recriar
+`Jmf\Core\Domain\Tenant` reprova dois dos quatro casos.
+
+**Coletores do Deptrac.** Passaram de `modules/Core/Domain/` para `modules/Core/[A-Za-z]+/Domain/`.
+O `[A-Za-z]+` casa qualquer submódulo, então acrescentar `Identity/` em F1.6 não exigirá tocar na
+configuração. Sem esse ajuste, toda classe de tenancy cairia fora de camada e `Uncovered` deixaria
+de ser 0 — o que `DeptracEnforcementTest` reprova.
+
+**O que continua pendente, e deliberadamente fora desta subfase:**
+
+- `CreateTenantAction` usa `Str::uuid()` (v4); `§6.1.1` exige **v7** e cita `tenants.uuid`
+  nominalmente. É mudança de **comportamento** — altera identificador público —, não estrutural.
+  Registrado como **TD-22**. **A F1.4 nasce usando `Str::uuid7()`.**
+- `CreateTenantAction` faz a checagem de idempotência fora da transação (P1-5 da auditoria).
+  Registrado como **TD-23**. **A F1.4 não pode copiar esse padrão.**
+
 ### Como registrar uma decisão nova
 
 Se durante a implementação surgir uma decisão arquitetural não prevista: **parar a subfase**, adicionar uma linha nesta tabela com status `ABERTA`, escrever um ADR em `docs/adr/`, decidir, e só então retomar. Decisão arquitetural tomada dentro de uma tarefa de implementação, sem registro, é exatamente o mecanismo que produziu o sistema em reescrita.
@@ -5435,6 +5498,8 @@ Dívidas **conscientes e datadas**. Toda linha aqui é uma decisão de adiar, n�
 | **TD-13** | Sem deduplicação de bot em impressions/clicks | F8.1 | Sem tráfego público na Foundation | Quando houver superfície de browser exposta | Alto se houver tráfego público — infla measurement e corrompe atribuição |
 | **TD-20** | `Application` do Core depende diretamente do model Eloquent em `Infrastructure` (sem repositório em `Contracts`) | **F1.3.1** | `ARCHITECTURE.md §5.4` restringe importação ENTRE módulos, não dentro de um; abstrair com um único consumidor seria indireção sem ganho | Segundo consumidor de `Tenant` fora do Core, ou o primeiro teste que precise substituir a persistência | Baixo — a dependência é explícita no `ruleset` do Deptrac e falha se alguém a estender |
 | **TD-21** | `qossmic/deptrac` marcado como abandonado; o pacote mantido passou a ser `deptrac/deptrac` | **F1.3.1** | A migração é troca de nome de pacote, não de configuração, e não corrige nenhuma falha em aberto. Fazê-la junto com a correção do CI misturaria duas mudanças de natureza diferente na mesma janela de risco | Próxima subfase que tocar o ferramental de qualidade, **ou** a primeira incompatibilidade com PHP/Composer | Baixo — a versão instalada funciona, avalia 81 dependências e é fixada pelo `composer.lock` |
+| **TD-22** | `CreateTenantAction` gera `uuid` v4 (`Str::uuid()`); `SYSTEM_DESIGN §6.1.1` exige **v7** e cita `tenants.uuid` nominalmente | **F1.4-0** | Corrigir altera o identificador **público** de registro já existente — é mudança de comportamento, e a F1.4-0 é estritamente estrutural | Antes de existir superfície HTTP que exponha `tenants.uuid` (F1.5/F1.6), ou junto de uma migração de dados planejada | Baixo hoje — não há consumidor externo do uuid; a F1.4 já nasce com v7, então a divergência não se propaga |
+| **TD-23** | `CreateTenantAction` faz a checagem de idempotência **fora** da transação: duas chamadas concorrentes com o mesmo slug passam ambas e uma morre no índice único | **F1.4-0** *(apurado na auditoria pós-F1.3 como P1-5)* | Retrofit é mudança de comportamento sob concorrência e merece teste próprio; a F1.4-0 não altera lógica | Quando houver criação de tenant por caminho concorrente, **ou** junto da próxima alteração funcional em `CreateTenantAction` | Médio — o índice único protege os dados, mas a idempotência, que é requisito declarado, não é segura sob concorrência |
 
 ### Dívidas contraídas na revisão v1.1 — redução da Foundation
 

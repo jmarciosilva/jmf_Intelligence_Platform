@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Tenancy;
 
-use Jmf\Core\Application\Actions\ArchiveTenantAction;
-use Jmf\Core\Application\Actions\CreateTenantAction;
-use Jmf\Core\Application\Actions\SuspendTenantAction;
-use Jmf\Core\Infrastructure\Enums\TenantStatus;
+use Jmf\Core\Tenancy\Application\Actions\ArchiveTenantAction;
+use Jmf\Core\Tenancy\Application\Actions\CreateTenantAction;
+use Jmf\Core\Tenancy\Application\Actions\SuspendTenantAction;
+use Jmf\Core\Tenancy\Infrastructure\Enums\TenantStatus;
 use Tests\TestCase;
 
 class SuspendAndArchiveTenantTest extends TestCase

@@ -1,6 +1,6 @@
 <?php
 
-namespace Jmf\Core\Domain\Events;
+namespace Jmf\Core\Tenancy\Domain\Events;
 
 class TenantCreated
 {

@@ -76,8 +76,8 @@ class DeptracEnforcementTest extends ArchitectureTestCase
         );
 
         $this->writeFile(
-            $this->sandbox.'/modules/Core/Application/ForbiddenImport.php',
-            "<?php\n\nnamespace Jmf\\Core\\Application;\n\n".
+            $this->sandbox.'/modules/Core/Tenancy/Application/ForbiddenImport.php',
+            "<?php\n\nnamespace Jmf\\Core\\Tenancy\\Application;\n\n".
             "use Jmf\\Intelligence\\Customer\\Domain\\Signal;\n\n".
             "class ForbiddenImport\n{\n    public function make(): Signal\n    {\n".
             "        return new Signal;\n    }\n}\n"

@@ -1,9 +1,9 @@
 <?php
 
-namespace Jmf\Core\Infrastructure\Models;
+namespace Jmf\Core\Tenancy\Infrastructure\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Jmf\Core\Infrastructure\Enums\TenantStatus;
+use Jmf\Core\Tenancy\Infrastructure\Enums\TenantStatus;
 use LogicException;
 
 /**

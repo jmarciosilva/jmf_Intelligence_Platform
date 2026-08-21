@@ -1,6 +1,6 @@
 <?php
 
-namespace Jmf\Core\Domain;
+namespace Jmf\Core\Tenancy\Domain;
 
 use RuntimeException;
 

@@ -135,7 +135,7 @@ Two mechanisms now enforce the cycle:
 1. **Container scope.** Laravel's queue worker calls `forgetScopedInstances()` on each loop
    iteration, so the context dies with the job rather than surviving it.
 
-2. **`TenantContextLifecycle`** (`Jmf\Core\Infrastructure\Queue`) listens to all four job events:
+2. **`TenantContextLifecycle`** (`Jmf\Core\Tenancy\Infrastructure\Queue`) listens to all four job events:
 
    | Event | Action |
    |---|---|

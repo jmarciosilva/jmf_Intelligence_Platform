@@ -1,10 +1,10 @@
 <?php
 
-namespace Jmf\Core\Infrastructure\Traits;
+namespace Jmf\Core\Tenancy\Infrastructure\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Jmf\Core\Application\TenantContext;
+use Jmf\Core\Tenancy\Application\TenantContext;
 
 /** @phpstan-ignore-next-line trait.unused - Used by models in future phases */
 trait BelongsToTenant

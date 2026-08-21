@@ -20,11 +20,22 @@ class ModuleStructureTest extends ArchitectureTestCase
         $coreModulePath = $this->modulesPath.'/Core';
         $this->assertDirectoryExists($coreModulePath, 'Core module should exist');
 
-        $requiredDirs = ['Contracts', 'Domain', 'Application', 'Infrastructure'];
-        foreach ($requiredDirs as $dir) {
+        // Anatomia do Core segundo SYSTEM_DESIGN §4 (decisão D-27): `Contracts/`
+        // e `Database/` na raiz, e as camadas DENTRO de cada submódulo. Antes da
+        // D-27 este teste exigia Domain/Application/Infrastructure na raiz — o
+        // layout plano da F1.3, que contradizia §4 e o GLOSSARY.
+        foreach (['Contracts', 'Database'] as $dir) {
             $this->assertDirectoryExists(
                 "{$coreModulePath}/{$dir}",
-                "Core module should have {$dir} directory"
+                "Core module should have {$dir} directory at its root"
+            );
+        }
+
+        $requiredDirs = ['Domain', 'Application', 'Infrastructure'];
+        foreach ($requiredDirs as $dir) {
+            $this->assertDirectoryExists(
+                "{$coreModulePath}/Tenancy/{$dir}",
+                "Core/Tenancy submodule should have {$dir} directory"
             );
         }
 

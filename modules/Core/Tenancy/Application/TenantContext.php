@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Jmf\Core\Application;
+namespace Jmf\Core\Tenancy\Application;
 
 use Closure;
 use Illuminate\Container\Container;
-use Jmf\Core\Domain\TenantContextMissingException;
+use Jmf\Core\Tenancy\Domain\TenantContextMissingException;
 use LogicException;
 
 /**

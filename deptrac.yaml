@@ -40,20 +40,28 @@ deptrac:
         - type: directory
           value: modules/Core/Contracts/
 
+    # As camadas do Core vivem DENTRO de um submódulo — `Tenancy`, e adiante
+    # `Identity`, `Ingestion`, `CanonicalData` (SYSTEM_DESIGN §4, decisão D-27).
+    # O `[A-Za-z]+` casa o submódulo, seja qual for: acrescentar `Identity/` em
+    # F1.6 não exige tocar nesta configuração.
+    #
+    # Antes da D-27 os coletores apontavam para `modules/Core/Domain/` — o
+    # layout plano da F1.3. Mantê-los assim depois da migração deixaria TODA
+    # classe de tenancy fora de camada, e `Uncovered` deixaria de ser 0.
     - name: CoreDomain
       collectors:
         - type: directory
-          value: modules/Core/Domain/
+          value: modules/Core/[A-Za-z]+/Domain/
 
     - name: CoreApplication
       collectors:
         - type: directory
-          value: modules/Core/Application/
+          value: modules/Core/[A-Za-z]+/Application/
 
     - name: CoreInfrastructure
       collectors:
         - type: directory
-          value: modules/Core/Infrastructure/
+          value: modules/Core/[A-Za-z]+/Infrastructure/
 
     - name: CoreComposition
       collectors:

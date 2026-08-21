@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Tenancy;
 
-use Jmf\Core\Infrastructure\Models\Tenant;
+use Jmf\Core\Tenancy\Infrastructure\Models\Tenant;
 use Tests\TestCase;
 
 class CreateTenantCommandTest extends TestCase

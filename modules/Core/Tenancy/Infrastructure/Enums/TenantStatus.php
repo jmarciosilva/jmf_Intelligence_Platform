@@ -1,6 +1,6 @@
 <?php
 
-namespace Jmf\Core\Infrastructure\Enums;
+namespace Jmf\Core\Tenancy\Infrastructure\Enums;
 
 enum TenantStatus: string
 {

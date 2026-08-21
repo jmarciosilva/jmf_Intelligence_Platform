@@ -196,7 +196,7 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
         ];
 
         // Proof: Domain layers do NOT import framework
-        foreach (['Core', 'Intelligence/Customer', 'Measurement'] as $module) {
+        foreach (['Core/Tenancy', 'Intelligence/Customer', 'Measurement'] as $module) {
             $domainPath = $this->basePath("modules/{$module}/Domain");
 
             if (! is_dir($domainPath)) {
@@ -239,7 +239,7 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
     public function test_prohibition_7_domain_docker_isolation(): void
     {
         // Proof: Domain is physically separate from Infrastructure
-        $modules = ['Core', 'Intelligence/Customer', 'Measurement'];
+        $modules = ['Core/Tenancy', 'Intelligence/Customer', 'Measurement'];
 
         foreach ($modules as $module) {
             $domainPath = $this->basePath("modules/{$module}/Domain");
@@ -267,7 +267,7 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
      */
     public function test_prohibition_8_global_scope_resolves_the_tenant_from_context(): void
     {
-        $trait = file_get_contents($this->basePath('modules/Core/Infrastructure/Traits/BelongsToTenant.php'));
+        $trait = file_get_contents($this->basePath('modules/Core/Tenancy/Infrastructure/Traits/BelongsToTenant.php'));
 
         $this->assertIsString($trait);
 
@@ -298,7 +298,7 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
 
     public function test_prohibition_8_tenant_context_is_not_process_global_state(): void
     {
-        $context = file_get_contents($this->basePath('modules/Core/Application/TenantContext.php'));
+        $context = file_get_contents($this->basePath('modules/Core/Tenancy/Application/TenantContext.php'));
 
         $this->assertIsString($context);
 
@@ -319,7 +319,7 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
 
     public function test_prohibition_8_job_lifecycle_clears_the_tenant_context(): void
     {
-        $lifecycle = $this->basePath('modules/Core/Infrastructure/Queue/TenantContextLifecycle.php');
+        $lifecycle = $this->basePath('modules/Core/Tenancy/Infrastructure/Queue/TenantContextLifecycle.php');
 
         $this->assertFileExists(
             $lifecycle,
@@ -602,7 +602,7 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
     public function test_prohibition_10_controller_separation(): void
     {
         // Proof: Http and Application are separate directories
-        $modules = ['Core', 'Intelligence/Customer', 'Measurement'];
+        $modules = ['Core/Tenancy', 'Intelligence/Customer', 'Measurement'];
 
         foreach ($modules as $module) {
             $httpPath = $this->basePath("modules/{$module}/Http");
@@ -623,8 +623,8 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
     public function test_prohibition_11_http_transaction_separation(): void
     {
         // Proof: Infrastructure layer (where HTTP is) is separate from Application
-        $infraPath = $this->basePath('modules/Core/Infrastructure');
-        $appPath = $this->basePath('modules/Core/Application');
+        $infraPath = $this->basePath('modules/Core/Tenancy/Infrastructure');
+        $appPath = $this->basePath('modules/Core/Tenancy/Application');
 
         $this->assertDirectoryExists($infraPath, 'Infrastructure (HTTP) must be separate');
         $this->assertDirectoryExists($appPath, 'Application (transactions) must be separate');
@@ -683,7 +683,7 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
      */
     public function test_domain_isolation_from_infrastructure(): void
     {
-        $domainPath = $this->basePath('modules/Core/Domain');
+        $domainPath = $this->basePath('modules/Core/Tenancy/Domain');
         $phpFiles = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($domainPath, \RecursiveDirectoryIterator::SKIP_DOTS),
             \RecursiveIteratorIterator::LEAVES_ONLY

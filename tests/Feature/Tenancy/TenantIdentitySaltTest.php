@@ -7,8 +7,8 @@ namespace Tests\Feature\Tenancy;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Jmf\Core\Application\Actions\CreateTenantAction;
-use Jmf\Core\Infrastructure\Models\Tenant;
+use Jmf\Core\Tenancy\Application\Actions\CreateTenantAction;
+use Jmf\Core\Tenancy\Infrastructure\Models\Tenant;
 use LogicException;
 use Tests\TestCase;
 

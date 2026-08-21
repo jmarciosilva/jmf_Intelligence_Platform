@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Tenancy;
 
-use Jmf\Core\Infrastructure\Enums\TenantStatus;
+use Jmf\Core\Tenancy\Infrastructure\Enums\TenantStatus;
 use Tests\TestCase;
 
 class TenantStatusTest extends TestCase

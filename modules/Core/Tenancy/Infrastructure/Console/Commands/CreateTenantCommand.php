@@ -1,9 +1,9 @@
 <?php
 
-namespace Jmf\Core\Infrastructure\Console\Commands;
+namespace Jmf\Core\Tenancy\Infrastructure\Console\Commands;
 
 use Illuminate\Console\Command;
-use Jmf\Core\Application\Actions\CreateTenantAction;
+use Jmf\Core\Tenancy\Application\Actions\CreateTenantAction;
 
 class CreateTenantCommand extends Command
 {

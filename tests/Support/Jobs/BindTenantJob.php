@@ -9,7 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Jmf\Core\Application\TenantContext;
+use Jmf\Core\Tenancy\Application\TenantContext;
 use RuntimeException;
 use Tests\Support\TenantObservationLog;
 use Tests\Support\TenantScopedFixture;

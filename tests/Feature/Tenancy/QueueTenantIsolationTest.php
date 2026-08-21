@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Tenancy;
 
 use Illuminate\Support\Facades\Queue;
-use Jmf\Core\Application\Actions\CreateTenantAction;
-use Jmf\Core\Application\TenantContext;
-use Jmf\Core\Domain\TenantContextMissingException;
-use Jmf\Core\Infrastructure\Models\Tenant;
+use Jmf\Core\Tenancy\Application\Actions\CreateTenantAction;
+use Jmf\Core\Tenancy\Application\TenantContext;
+use Jmf\Core\Tenancy\Domain\TenantContextMissingException;
+use Jmf\Core\Tenancy\Infrastructure\Models\Tenant;
 use RuntimeException;
 use Tests\Support\Jobs\BindTenantJob;
 use Tests\Support\Jobs\ObserveTenantContextJob;

@@ -24,7 +24,7 @@ class DomainPurityTest extends ArchitectureTestCase
 
     public function test_core_domain_does_not_import_framework(): void
     {
-        $this->assertDomainPurity($this->basePath('modules/Core/Domain'));
+        $this->assertDomainPurity($this->basePath('modules/Core/Tenancy/Domain'));
     }
 
     public function test_intelligence_domains_do_not_import_framework(): void

@@ -12,6 +12,61 @@ que é a unidade de trabalho real (`ROADMAP.md`, "Contrato de uma subfase").
 
 ---
 
+## F1.4-0 — Core Tenancy namespace alignment · 2026-08-21
+
+Subfase **estrutural**, decorrente da decisão humana **D-27**. Executada antes de a F1.4 escrever a
+primeira linha de código funcional.
+
+> **Nenhuma alteração funcional.** Não se tocou em regra de negócio, `identity_salt`, ciclo de vida
+> do tenant, limpeza de fila, global scope, mass assignment, transações, semântica de migration ou
+> regras de status. Só namespace, `use`, caminho e configuração de ferramenta.
+
+### Alterado
+
+- **13 artefatos de tenancy migrados do layout plano para o submódulo.** `SYSTEM_DESIGN §4` e o
+  `GLOSSARY §2.1` já determinavam `Jmf\Core\Tenancy`; a F1.3 havia implementado em
+  `Jmf\Core\{Domain,Application,Infrastructure}`, e o diretório `modules/Core/Tenancy/` estava
+  versionado e vazio. Agora:
+
+  | Antes | Depois |
+  |---|---|
+  | `Jmf\Core\Infrastructure\Models\Tenant` | `Jmf\Core\Tenancy\Infrastructure\Models\Tenant` |
+  | `Jmf\Core\Application\TenantContext` | `Jmf\Core\Tenancy\Application\TenantContext` |
+  | `Jmf\Core\Domain\TenantContextMissingException` | `Jmf\Core\Tenancy\Domain\TenantContextMissingException` |
+
+- **Coletores do Deptrac** passaram de `modules/Core/Domain/` para `modules/Core/[A-Za-z]+/Domain/`.
+  O `[A-Za-z]+` casa qualquer submódulo, então acrescentar `Identity/` em F1.6 não exigirá tocar na
+  configuração. Sem o ajuste, toda classe de tenancy cairia fora de camada e `Uncovered` deixaria de
+  ser 0.
+- **`ModuleStructureTest`** passou a exigir `Contracts/` e `Database/` na raiz do Core e as camadas
+  dentro de `Tenancy/` — antes exigia o layout plano, que contradizia `§4`.
+- **Runbook de testes de arquitetura** corrigido: descrevia o escopo do PHPStan por caminhos de
+  camada que nunca corresponderam ao `phpstan.neon` em vigor.
+
+### Não movidos, e por quê
+
+- `CoreServiceProvider.php` — raiz de composição do módulo, conforme `§4`.
+- `Core/Database/migrations/` — `§4` posiciona `Database/` no nível do Core, não por submódulo.
+- `tests/` — já organizados por conceito em `tests/Feature/Tenancy/`; movê-los para
+  `modules/Core/Tests/` é questão distinta da D-27. Só os `use` mudaram.
+
+### Adicionado
+
+- `tests/Architecture/CoreSubmoduleLayoutTest.php` — quatro barreiras: o layout plano não volta;
+  toda classe do Core vive em `<Submódulo>/<Camada>/`; namespace espelha diretório; e os artefatos de
+  tenancy estão onde o GLOSSARY declara. Provado por mutação — recriar `Jmf\Core\Domain\Tenant`
+  reprova dois dos quatro casos.
+- **D-27** no DECISION LOG, com o que se moveu, o que não se moveu e por quê.
+
+### Dívida técnica registrada, não paga
+
+- **TD-22** — `CreateTenantAction` gera `uuid` v4; `§6.1.1` exige v7. Mudança de comportamento, não
+  estrutural. **A F1.4 nasce com `Str::uuid7()`.**
+- **TD-23** — `CreateTenantAction` faz a checagem de idempotência fora da transação (P1-5 da
+  auditoria). **A F1.4 não copia esse padrão.**
+
+---
+
 ## F1.3.1 — Multi-Tenant Foundation Hardening · 2026-08-21
 
 Subfase corretiva decorrente da auditoria técnica pós-F1.3 sobre o commit `0e1f8e6`.
@@ -99,7 +154,7 @@ enxergar. Ambas da mesma classe: o Windows mascarando semântica de Linux.
 
 ### Adicionado
 
-- `Jmf\Core\Infrastructure\Queue\TenantContextLifecycle` — ciclo de vida do contexto de tenant sobre
+- `Jmf\Core\Tenancy\Infrastructure\Queue\TenantContextLifecycle` — ciclo de vida do contexto de tenant sobre
   `JobProcessing`, `JobProcessed`, `JobExceptionOccurred` e `JobFailed`.
 - `TenantContext::runFor()` — ciclo `resolve → set → executar → clear` com `finally`.
 - `tests/Feature/Tenancy/QueueTenantIsolationTest.php` — 7 casos de isolamento entre jobs, incluindo

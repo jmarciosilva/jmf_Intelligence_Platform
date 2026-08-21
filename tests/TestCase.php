@@ -7,7 +7,7 @@ namespace Tests;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Jmf\Core\Application\TenantContext;
+use Jmf\Core\Tenancy\Application\TenantContext;
 
 abstract class TestCase extends BaseTestCase
 {

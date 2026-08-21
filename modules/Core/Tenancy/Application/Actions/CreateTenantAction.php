@@ -1,12 +1,12 @@
 <?php
 
-namespace Jmf\Core\Application\Actions;
+namespace Jmf\Core\Tenancy\Application\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Jmf\Core\Domain\Events\TenantCreated;
-use Jmf\Core\Infrastructure\Enums\TenantStatus;
-use Jmf\Core\Infrastructure\Models\Tenant;
+use Jmf\Core\Tenancy\Domain\Events\TenantCreated;
+use Jmf\Core\Tenancy\Infrastructure\Enums\TenantStatus;
+use Jmf\Core\Tenancy\Infrastructure\Models\Tenant;
 
 class CreateTenantAction
 {

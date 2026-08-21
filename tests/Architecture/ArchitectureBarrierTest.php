@@ -42,8 +42,8 @@ class ArchitectureBarrierTest extends ArchitectureTestCase
     public function test_domain_isolation_directories_exist(): void
     {
         // Verify Domain directories are separate from Infrastructure
-        $coreDomain = $this->basePath('modules/Core/Domain');
-        $coreInfrastructure = $this->basePath('modules/Core/Infrastructure');
+        $coreDomain = $this->basePath('modules/Core/Tenancy/Domain');
+        $coreInfrastructure = $this->basePath('modules/Core/Tenancy/Infrastructure');
 
         $this->assertDirectoryExists($coreDomain);
         $this->assertDirectoryExists($coreInfrastructure);

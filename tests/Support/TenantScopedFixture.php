@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use Illuminate\Database\Eloquent\Model;
-use Jmf\Core\Infrastructure\Traits\BelongsToTenant;
+use Jmf\Core\Tenancy\Infrastructure\Traits\BelongsToTenant;
 
 /**
  * Model multi-tenant mínimo, usado para exercitar o global scope de

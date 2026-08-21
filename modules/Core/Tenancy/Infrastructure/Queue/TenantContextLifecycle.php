@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Jmf\Core\Infrastructure\Queue;
+namespace Jmf\Core\Tenancy\Infrastructure\Queue;
 
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\Job;
@@ -10,7 +10,7 @@ use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
-use Jmf\Core\Application\TenantContext;
+use Jmf\Core\Tenancy\Application\TenantContext;
 
 /**
  * Ciclo de vida do TenantContext em torno de cada job (ARCHITECTURE.md §10.3).

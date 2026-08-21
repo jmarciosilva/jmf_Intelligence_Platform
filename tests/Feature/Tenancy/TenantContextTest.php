@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Tenancy;
 
-use Jmf\Core\Application\TenantContext;
-use Jmf\Core\Domain\TenantContextMissingException;
+use Jmf\Core\Tenancy\Application\TenantContext;
+use Jmf\Core\Tenancy\Domain\TenantContextMissingException;
 use Tests\TestCase;
 
 class TenantContextTest extends TestCase
