@@ -13,6 +13,11 @@ name: jmf
 
 x-app-image: &app-image
   image: jmf/app:dev
+  # `jmf/app` e `jmf/nginx` sao imagens LOCAIS: nao existe registry com esse
+  # nome. Sem pull_policy o Compose tenta puxar antes de construir, imprime
+  # "pull access denied" e so entao constroi — ruido que esconde erro real e
+  # deixa o start dependente de uma consulta de rede que sempre falha.
+  pull_policy: build
   build:
     context: .
     dockerfile: docker/app/Dockerfile
@@ -38,15 +43,31 @@ x-logging: &logging
 
 x-app-volumes: &app-volumes
   volumes:
-    # Bind mount do código em dev; em produção o código é COPIADO na imagem (§39.4).
+    # Bind mount do código; em produção o código é COPIADO na imagem (§39.4).
+    # O bind mount é o que traz `tests/` e `phpunit.xml` para dentro do
+    # container — o .dockerignore os mantém FORA da imagem de propósito, e é
+    # assim que a suíte roda no mesmo artefato que serve requisição (regra 9).
     - .:/var/www/html
-    # vendor/ NÃO é montado aqui: ele já vem COPIADO dentro da imagem jmf/app.
-    # app, queue e scheduler sobem juntos a partir da MESMA imagem; um volume
-    # nomeado de vendor faz os três disputarem a população inicial do volume e
-    # o startup falha com "failed to mkdir .../vendor/<pacote>: file exists".
-    # A otimização de I/O do bind mount Windows vive em docker-compose.override.yml
-    # e só se aplica a DEV — o CI usa `-f docker-compose.yml` para não carregá-la.
-    # storage/ e bootstrap/cache em volume NOMEADO pelo seguinte motivo:
+
+    # vendor/ em volume NOMEADO, e isso é REQUISITO, não otimização.
+    #
+    # O bind mount acima cobre /var/www/html inteiro com o diretório do host.
+    # Num checkout limpo — CI, clone novo — o host NÃO tem vendor/, e o
+    # `vendor/` que a imagem carrega fica mascarado por um diretório
+    # inexistente: `require /var/www/html/vendor/autoload.php` falha e queue e
+    # scheduler morrem no boot. Foi exatamente isso que derrubou o CI em
+    # 677518b, e passava despercebido em dev porque o host tinha vendor/.
+    #
+    # Um volume nomeado vazio é populado pelo Docker A PARTIR DA IMAGEM na
+    # criação. O vendor que o container enxerga é, portanto, sempre o da
+    # imagem — o artefato é autossuficiente e independe do host.
+    #
+    # A corrida de população concorrente que motivou a remoção deste volume na
+    # F1.3.1 está resolvida pela ordem de start: queue e scheduler só sobem
+    # depois de `app` healthy, então app popula os volumes sozinho.
+    - jmf_vendor:/var/www/html/vendor
+
+    # storage/ e bootstrap/cache em volume NOMEADO por outro motivo:
     # o bind mount do Docker Desktop no Windows entrega os subdiretórios como
     # root:root 0755, e o container roda como não-root (regra inviolável 8).
     # São artefatos gerados — não código-fonte — e não precisam existir no host;
@@ -61,6 +82,7 @@ services:
   # ---------------------------------------------------------------------------
   nginx:
     image: jmf/nginx:dev
+    pull_policy: build
     build:
       context: .
       dockerfile: docker/nginx/Dockerfile
@@ -214,6 +236,7 @@ services:
 volumes:
   jmf_mysql:
   jmf_redis:
+  jmf_vendor:
   jmf_storage:
   jmf_bootstrap_cache:
 

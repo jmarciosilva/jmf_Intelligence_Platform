@@ -73,6 +73,24 @@ jobs:
           sed -i "s|^APP_KEY=.*|APP_KEY=${key}|" .env
           docker compose -f docker-compose.yml up -d --wait --wait-timeout 300
 
+      # Guarda de regressao: o CI de 677518b subiu com os tres papeis SEM
+      # vendor/, porque o bind mount do checkout — que nao tem vendor/ — cobria
+      # o vendor da imagem. Falhava so depois, no meio da suite, com uma
+      # mensagem que nao apontava para volume nenhum. Aqui falha na hora e diz
+      # exatamente o que houve.
+      - name: Os tres papeis enxergam o vendor da imagem
+        run: |
+          set -euo pipefail
+          for service in app queue scheduler; do
+            # `sh -c` é obrigatório: em `exec -T app test -f <path>` o CLI do
+            # Docker consome o `-f` como flag própria e o teste falha sempre —
+            # um guard que reprova o que está correto é pior que guard nenhum.
+            docker compose -f docker-compose.yml exec -T "$service" \
+              sh -c 'test -f /var/www/html/vendor/autoload.php' \
+              || { echo "::error::${service} sem vendor/autoload.php — algum volume mascarou o vendor da imagem"; exit 1; }
+            echo "ok: ${service} enxerga vendor/autoload.php"
+          done
+
       - name: Instala dependências
         run: docker compose -f docker-compose.yml exec -T app composer install --no-interaction --no-progress
 
@@ -203,6 +221,24 @@ jobs:
           s="$(docker inspect --format '{{.Image}}' "$(docker compose -f docker-compose.yml ps -q scheduler)")"
           echo "app=$a"; echo "queue=$q"; echo "scheduler=$s"
           test "$a" = "$q" && test "$q" = "$s" || { echo "::error::digests divergentes"; exit 1; }
+
+      # Guarda de regressao: o CI de 677518b subiu com os tres papeis SEM
+      # vendor/, porque o bind mount do checkout — que nao tem vendor/ — cobria
+      # o vendor da imagem. Falhava so depois, no meio da suite, com uma
+      # mensagem que nao apontava para volume nenhum. Aqui falha na hora e diz
+      # exatamente o que houve.
+      - name: Os tres papeis enxergam o vendor da imagem
+        run: |
+          set -euo pipefail
+          for service in app queue scheduler; do
+            # `sh -c` é obrigatório: em `exec -T app test -f <path>` o CLI do
+            # Docker consome o `-f` como flag própria e o teste falha sempre —
+            # um guard que reprova o que está correto é pior que guard nenhum.
+            docker compose -f docker-compose.yml exec -T "$service" \
+              sh -c 'test -f /var/www/html/vendor/autoload.php' \
+              || { echo "::error::${service} sem vendor/autoload.php — algum volume mascarou o vendor da imagem"; exit 1; }
+            echo "ok: ${service} enxerga vendor/autoload.php"
+          done
 
       - name: Instala dependências
         run: docker compose -f docker-compose.yml exec -T app composer install --no-interaction --no-progress

@@ -37,7 +37,7 @@ flowchart TB
 |---|---|---|
 | `jmf_mysql` | Datadir do MySQL | **O banco.** Só remova deliberadamente. Contém `jmf` (desenvolvimento) e `jmf_testing` (suíte). |
 | `jmf_redis` | AOF do Redis | Cache e fila. Reconstruíveis — o AOF existe para não perder job em restart, não para recuperação de desastre. |
-| `jmf_vendor` | `vendor/` | Nada permanente. `composer install` recria. |
+| `jmf_vendor` | `vendor/` | Nada permanente — o volume é repopulado a partir da imagem. |
 | `jmf_storage` | `storage/` | Nada permanente em F1.1. Log da aplicação vai para stdout. |
 | `jmf_bootstrap_cache` | `bootstrap/cache/` | Nada. É cache gerado. |
 
@@ -47,6 +47,14 @@ flowchart TB
 2. o bind mount do Docker Desktop no Windows entrega os subdiretórios como `root:root 0755`, e o container roda como **não-root** (regra inviolável 8) — sem volume nomeado, o Laravel não consegue escrever em `bootstrap/cache` e o container morre no boot.
 
 São artefatos **gerados**, não código-fonte: não precisam existir no host.
+
+**Por que `vendor/` é volume nomeado, e não apenas o bind mount** — isto é **requisito**, não
+otimização de I/O. O bind mount cobre `/var/www/html` inteiro com o diretório do host, e num
+checkout limpo — CI, clone novo — o host **não tem** `vendor/`. Sem o volume, o `vendor/` que a
+imagem carrega fica mascarado por um diretório inexistente e o container morre em
+`require vendor/autoload.php`. Um volume nomeado vazio é populado pelo Docker **a partir da
+imagem**, então o container sempre enxerga o vendor do artefato construído.
+`tests/Architecture/ContainerDependencyIntegrityTest.php` reprova o compose se esse volume sumir.
 
 **Por que `queue` e `scheduler` esperam `app` ficar healthy** — os três sobem da **mesma** imagem e
 compartilham `jmf_storage` e `jmf_bootstrap_cache`. Partindo simultaneamente, disputavam a população

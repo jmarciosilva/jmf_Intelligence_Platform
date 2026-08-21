@@ -16,6 +16,40 @@ que é a unidade de trabalho real (`ROADMAP.md`, "Contrato de uma subfase").
 
 Subfase corretiva decorrente da auditoria técnica pós-F1.3 sobre o commit `0e1f8e6`.
 
+### Corrigido — CI remoto de `677518b`
+
+Duas falhas que a validação local, feita em Docker no Windows, era estruturalmente incapaz de
+enxergar. Ambas da mesma classe: o Windows mascarando semântica de Linux.
+
+- **`vendor/` mascarado pelo bind mount.** O `docker-compose.yml` monta o diretório do projeto sobre
+  `/var/www/html` — é o que traz `tests/`, mantidos fora da imagem pelo `.dockerignore`. Num
+  checkout limpo o host **não tem** `vendor/`, e o bind mount cobria o `vendor/` que a imagem
+  carrega: `queue` e `scheduler` morriam em `require /var/www/html/vendor/autoload.php`. Em dev o
+  defeito era invisível porque o host tinha `vendor/` de um `composer install` anterior. O `vendor/`
+  voltou a ser volume nomeado no compose base — volume vazio é populado pelo Docker a partir da
+  IMAGEM, então o container sempre enxerga o vendor do artefato construído. A corrida de população
+  que motivara sua remoção continua resolvida pela ordem de start.
+- **`docker-compose.override.yml` removido.** Com o compose base correto, ele era redundante.
+- **Init do MySQL derrubando o entrypoint.** `01-create-test-database.sh` usava `set -euo pipefail`
+  e estava versionado com modo `100644`. O entrypoint oficial faz `source` de scripts não
+  executáveis, e o `set -u` passava a valer para ele: a inicialização abortava em
+  `MYSQL_ONETIME_PASSWORD: unbound variable`. No Windows o Docker Desktop reporta 0755 para arquivos
+  em bind mount, então o caminho `source` só ocorria no runner Linux. O script deixou de usar `set`
+  — protege cada expansão com `${VAR:-}` e checa erro explicitamente — e passou a `100755`.
+- **`pull access denied` a cada subida.** `jmf/app` e `jmf/nginx` são imagens locais e não existem em
+  registry algum; o Compose tentava puxá-las antes de construir. `pull_policy: build` torna o
+  comportamento determinístico e remove ruído que escondia erro real.
+
+### Adicionado — proteção contra a regressão
+
+- `tests/Architecture/ContainerDependencyIntegrityTest.php` — reprova, em tempo de teste, um compose
+  que monte o projeto sobre `/var/www/html` sem volume nomeado em `vendor/`; verifica também que os
+  três papéis declaram a mesma imagem, que artefatos gerados não vêm do host, que `queue` e
+  `scheduler` esperam `app` healthy, e que imagem local nunca é buscada em registry.
+- Passo de CI que confirma `vendor/autoload.php` em `app`, `queue` e `scheduler` **antes** de
+  qualquer suíte — a falha anterior só aparecia no meio da execução, com uma mensagem que não
+  apontava para volume nenhum.
+
 ### Corrigido
 
 - **Migrations de módulo não eram descobertas.** `modules/Core/Database/migrations/` não era
@@ -103,6 +137,9 @@ Subfase corretiva decorrente da auditoria técnica pós-F1.3 sobre o commit `0e1
 
 - **TD-20** — `Application` do Core depende diretamente do model Eloquent em `Infrastructure`.
   Declarada explicitamente no `ruleset` do Deptrac.
+- **TD-21** — `qossmic/deptrac` foi marcado como abandonado; o pacote mantido passou a ser
+  `deptrac/deptrac`. A migração não foi feita aqui de propósito: é troca de nome de pacote, não de
+  configuração, e não corrige falha em aberto.
 
 ### Risco residual conhecido
 

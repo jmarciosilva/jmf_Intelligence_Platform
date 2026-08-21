@@ -621,6 +621,8 @@ Restrições permanentes, válidas de **F1.1 até F10.7**, derivadas de `ARCHITE
 | **P2.1** | `test_prohibition_8_tenant_context_structure` era `assertTrue(true)` — e a proibição #8 é justamente a de query sem contexto de tenant. Outras seis barreiras verificavam a presença de **frases de comentário** dentro de `deptrac.yaml`. | Média | Renomear a descrição de uma regra quebrava o teste; uma violação real não quebrava. |
 | **P2.2** | Deptrac reportava `Violations 0 / Allowed 0 / Uncovered 0`. Os coletores usavam `^modules/...`, que nunca casa com o caminho absoluto que o Deptrac entrega, e o `ruleset` estava num formato que o Deptrac não lê. | Média | Verde por ausência de análise. A primeira dependência **legítima** de §8.1 seria reprovada. |
 | **P2.3** | A regra "Measurement pode importar Opportunity Contracts" estava escrita como `layer: OpportunityIntelligence, dependsOn: OpportunityContracts` — não mencionava Measurement. | Média | A permissão pretendida não estava codificada. |
+| **P3.1** | O `docker-compose.yml` montava o diretório do projeto sobre `/var/www/html` sem volume nomeado para `vendor/`. | **Crítica no CI** | Num checkout limpo o host não tem `vendor/`: o bind mount mascarava o `vendor/` da imagem e `queue` e `scheduler` morriam em `require vendor/autoload.php`. Invisível em dev, onde o host tinha `vendor/`. Derrubou os dois jobs de `677518b`. |
+| **P3.2** | `docker/mysql/initdb/01-create-test-database.sh` usava `set -euo pipefail` e estava versionado com modo `100644`. | **Crítica no CI** | O entrypoint do MySQL faz `source` de scripts não executáveis; o `set -u` vazava para ele e a inicialização abortava em `MYSQL_ONETIME_PASSWORD: unbound variable`. No Windows o Docker Desktop reporta 0755 para qualquer arquivo em bind mount, então o caminho `source` só ocorria no runner Linux. |
 | **P2.4** | O critério de aceite *"teste que prova que remover o global scope faz um teste de isolamento falhar"* estava `[x]`, mas o teste consultava via `DB::table()`, que nunca teve escopo. | Média | O teste não demonstrava o que o nome afirmava. |
 | **P2.5** | `CreateTenantAction` gravava `identity_salt` como `random_bytes(255)` cru, em campo `$fillable` e fora de `$hidden`. | Alta | `json_encode()` sobre o model falhava com *Malformed UTF-8*; um payload externo podia plantar o sal; e o sal era elegível a sair em resposta JSON. |
 
@@ -686,6 +688,20 @@ O campo é o sal por tenant do HMAC de identity keys (`SYSTEM_DESIGN §35.3`) e 
 | `$hidden` | ausente | **presente** — `toArray()` filtra antes de decifrar |
 | Alteração | livre | **rejeitada**: trocar o sal invalida todas as identity keys já gravadas |
 
+**P3.1 e P3.2 — o CI remoto de `677518b`.**
+As correções anteriores foram validadas em ambiente Docker local zerado, e mesmo assim os dois jobs que constroem imagem falharam no runner. As duas causas eram a mesma classe de erro: **o Windows mascarava semântica de Linux**, e a validação local não podia enxergá-las.
+
+| | Local (Windows) | CI (Linux, checkout limpo) |
+|---|---|---|
+| `vendor/` no host | existe, de um `composer install` anterior | **não existe** |
+| Bind mount sobre `/var/www/html` | traz o `vendor/` do host | mascara o `vendor/` da imagem com nada |
+| Modo do script de init | Docker Desktop reporta 0755 → entrypoint **executa** | modo git 644 → entrypoint faz **source** |
+| `set -euo pipefail` no script | isolado no subprocesso | **vaza** para o entrypoint |
+
+Correções: o `vendor/` voltou a ser volume nomeado no compose base — volume vazio é populado pelo Docker a partir da IMAGEM, então o container sempre enxerga o vendor do artefato construído, independente do host. A corrida de população que motivara sua remoção continua resolvida pela ordem de start (`queue` e `scheduler` esperam `app` healthy). O `docker-compose.override.yml` foi removido: com o base correto, ele era redundante. O script de init deixou de usar `set` — passou a proteger cada expansão com `${VAR:-}` e a checar erro explicitamente — e foi versionado com modo `100755`; qualquer um dos dois isolado já bastaria, e ter os dois é o que torna o script correto tanto executado quanto sourced.
+
+Proteção contra regressão em três camadas: `tests/Architecture/ContainerDependencyIntegrityTest.php` reprova, em tempo de teste, um compose que monte o projeto sobre `/var/www/html` sem volume nomeado em `vendor/`; um passo do CI verifica `vendor/autoload.php` nos três papéis **antes** de qualquer suíte; e `pull_policy: build` elimina a consulta a um registry inexistente, que produzia `pull access denied` e escondia erro real.
+
 O tamanho e a coluna foram decididos e registrados em **D-26** — a decisão precisou existir porque `VARBINARY(255)` e `-- cifrado`, ambos escritos em `§7.1`, não podiam valer ao mesmo tempo para um sal de 32 bytes: o envelope ocupa 256 caracteres. `SYSTEM_DESIGN §7.1` foi atualizado para `VARBINARY(512)` por decisão humana, depois da implementação validada, e as cinco fontes — `§7.1`, D-26, ADR-0002, migration e CHANGELOG — estão coerentes. A migration foi editada no lugar, sem migration corretiva, por não haver dado real a preservar nesta fase.
 
 ---
@@ -701,6 +717,7 @@ O tamanho e a coluna foram decididos e registrados em **D-26** — a decisão pr
 | `tests/Architecture/ProhibitionFixturesTest.php` | Proibição #8 reescrita em 6 testes; proibições #1/#2 e #4/#5 passam a **interpretar o ruleset** em vez de procurar frases; meta-barreira anti-tautologia. |
 | `tests/Feature/Tenancy/BelongsToTenantTest.php` | Reescrito sobre fixture portável: prova de mutação do global scope e caso de IDOR por `find()`. |
 | `tests/Feature/Tenancy/TenantIdentitySaltTest.php` | 15 casos: geração automática em qualquer caminho de criação; entropia (12 tenants, 12 sais distintos); ciclo `create → banco → reload` byte a byte; coluna guarda envelope cifrado e não o sal; envelope cabe na coluna; payload externo e mass assignment não plantam sal; sal imutável após criação; `json_encode()` funciona; sal ausente do JSON, inclusive em coleção. |
+| `tests/Architecture/ContainerDependencyIntegrityTest.php` | 5 casos: o bind mount nunca mascara o `vendor/` da imagem; os três papéis declaram a MESMA imagem; artefatos gerados não vêm do host; `queue` e `scheduler` esperam `app` healthy; imagem local nunca é buscada em registry. |
 
 **Prova de que os testes detectam a regressão.** Duas mutações foram aplicadas e revertidas durante a execução:
 
@@ -709,6 +726,8 @@ O tamanho e a coluna foram decididos e registrados em **D-26** — a decisão pr
 | Remover a assinatura do `TenantContextLifecycle` | **6 de 7** casos de `QueueTenantIsolationTest` falham |
 | Trocar `private ?int $tenantId` por `private static ?int $tenantId` | `test_prohibition_8_tenant_context_is_not_process_global_state` falha |
 | Voltar `identity_salt` ao desenho anterior (255 bytes crus, `$fillable`, sem `$hidden`, sem cifra) | **5 de 15** casos de `TenantIdentitySaltTest` falham |
+| Remover o volume nomeado de `vendor/` do compose | `ContainerDependencyIntegrityTest` falha; e num checkout sem `vendor/` os containers morrem em `require vendor/autoload.php` |
+| Voltar `set -euo pipefail` ao script de init do MySQL | sourcing no shell do entrypoint injeta `u` em `$-` e aborta em `MYSQL_ONETIME_PASSWORD: unbound variable` — reproduzido em container |
 
 ---
 
@@ -716,6 +735,7 @@ O tamanho e a coluna foram decididos e registrados em **D-26** — a decisão pr
 
 - [x] `migrate:fresh` cria `tenants` automaticamente, sem passo manual e sem estado prévio.
 - [x] Ambiente Docker completamente novo (`down -v` → `up`) sobe com os 6 serviços healthy na primeira tentativa.
+- [x] Ambiente reproduzido como o CI o cria — clone limpo, **sem `vendor/` no host** e **sem override** (`-f docker-compose.yml`) — sobe com os 6 serviços healthy, e os três papéis enxergam o `vendor/` da imagem.
 - [x] 100% dos testes passam em ambiente limpo — **106 testes, 348 assertions**.
 - [x] Três execuções consecutivas da suíte produzem resultado idêntico.
 - [x] Zero registros remanescentes: `jmf_testing.tenants` vazio após 3 execuções; banco de desenvolvimento intocado.
@@ -5414,6 +5434,7 @@ Dívidas **conscientes e datadas**. Toda linha aqui é uma decisão de adiar, n�
 | **TD-12** | Restauração seletiva por tenant não implementada | F10.7 | Restauração completa atende o cenário de desastre | Quando um tenant pedir restauração pontual | Médio — restaurar tudo para recuperar um tenant é operacionalmente ruim |
 | **TD-13** | Sem deduplicação de bot em impressions/clicks | F8.1 | Sem tráfego público na Foundation | Quando houver superfície de browser exposta | Alto se houver tráfego público — infla measurement e corrompe atribuição |
 | **TD-20** | `Application` do Core depende diretamente do model Eloquent em `Infrastructure` (sem repositório em `Contracts`) | **F1.3.1** | `ARCHITECTURE.md §5.4` restringe importação ENTRE módulos, não dentro de um; abstrair com um único consumidor seria indireção sem ganho | Segundo consumidor de `Tenant` fora do Core, ou o primeiro teste que precise substituir a persistência | Baixo — a dependência é explícita no `ruleset` do Deptrac e falha se alguém a estender |
+| **TD-21** | `qossmic/deptrac` marcado como abandonado; o pacote mantido passou a ser `deptrac/deptrac` | **F1.3.1** | A migração é troca de nome de pacote, não de configuração, e não corrige nenhuma falha em aberto. Fazê-la junto com a correção do CI misturaria duas mudanças de natureza diferente na mesma janela de risco | Próxima subfase que tocar o ferramental de qualidade, **ou** a primeira incompatibilidade com PHP/Composer | Baixo — a versão instalada funciona, avalia 81 dependências e é fixada pelo `composer.lock` |
 
 ### Dívidas contraídas na revisão v1.1 — redução da Foundation
 
