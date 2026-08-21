@@ -32,7 +32,7 @@
 | ✅ | Concluído |
 | ⚠️ | Bloqueado |
 
-**F0.1 está ✅ Concluída** — todo o escopo declarado da subfase tem registro, incluindo **D-06** (modelo de cobrança), respondida por **decisão humana** em 18/08/2026: métrica comercial principal **ACP — Active Customer Profiles**, com volume de eventos como métrica secundária de *fair use*. **F0.2 está ✅ Concluída** — `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt` produzidos em 18/08/2026, com os três critérios de aceite atendidos. **F0.3 está ✅ Concluída** — 23 JSON Schemas (1 envelope + 22 eventos da classe A) em `docs/events/v1/`, com README do catálogo e 101 exemplos, produzidos em 18/08/2026. **F0.4 está ✅ Concluída** — `docs/FOUNDATION_ACCEPTANCE.md` produzido em 18/08/2026: cenário de aceite ponta a ponta determinístico, 18 condições PASS/FAIL, matriz de rastreabilidade sem lacunas e SLOs extraídos das fontes. **F0.5 está ✅ Concluída** — `docs/openapi/v1.yaml` produzido em 18/08/2026: OpenAPI 3.1 com **45 paths** e **46 operações**, exatamente as rotas de `SYSTEM_DESIGN §23.2`, nenhuma a mais e nenhuma a menos. **A FASE 0 está ✅ CONCLUÍDA** — as cinco subfases F0.1 a F0.5 entregues e validadas. **F1.1 está ✅ Concluída** — ambiente Docker de 6 serviços no ar com health checks verdes, Laravel 12.67 sobre PHP 8.3.33, `/health/live` e `/health/ready` respondendo, suíte de 15 testes verde **dentro do container** e CI configurado (build + testes + lint OpenAPI + scan de segredos). **F1.2 está ✅ Concluída** — estrutura modular com 5 módulos principais, 13 ServiceProviders registrados, Deptrac 0 violações, PHPStan nível 8 limpo, 14/14 barreiras arquiteturais com ProhibitionFixturesTest executáveis, 47 testes com 157 assertions, Reactor/Pint/CI estendido. **F1.3 está ✅ Concluída, e só passou a estar depois da F1.3.1** — a subfase foi declarada concluída em 18/08/2026 sem que a migration de `tenants` fosse descoberta pelo `migrate` e com o contexto de tenant em estado estático de processo; a auditoria de 21/08/2026 apurou, e a **F1.3.1 — Multi-Tenant Foundation Hardening** fechou: 106 testes verdes em ambiente limpo, Deptrac avaliando 81 dependências reais, barreiras arquiteturais falháveis e suíte hermética em banco dedicado. **F1.4-0 — Core Tenancy namespace alignment está ✅ Concluída** (21/08/2026): decisão **D-27** aprovada e implementada, com os 13 artefatos de tenancy migrados do layout plano para `Jmf\Core\Tenancy`, barreira arquitetural contra regressão e **nenhuma alteração funcional**. A **FASE 1** está 🚧 Em andamento com F1.1, F1.2, F1.3, F1.3.1 e F1.4-0 concluídas; **a F1.4 não foi iniciada funcionalmente** — não existe tabela `applications`, model, action nem evento — e F1.5 a F1.11 permanecem em **⬜ Não iniciado**. O status é atualizado **neste arquivo** conforme a execução avança — o ROADMAP é documento vivo, não fotografia.
+**F0.1 está ✅ Concluída** — todo o escopo declarado da subfase tem registro, incluindo **D-06** (modelo de cobrança), respondida por **decisão humana** em 18/08/2026: métrica comercial principal **ACP — Active Customer Profiles**, com volume de eventos como métrica secundária de *fair use*. **F0.2 está ✅ Concluída** — `docs/GLOSSARY.md` e `docs/glossary/forbidden-core-terms.txt` produzidos em 18/08/2026, com os três critérios de aceite atendidos. **F0.3 está ✅ Concluída** — 23 JSON Schemas (1 envelope + 22 eventos da classe A) em `docs/events/v1/`, com README do catálogo e 101 exemplos, produzidos em 18/08/2026. **F0.4 está ✅ Concluída** — `docs/FOUNDATION_ACCEPTANCE.md` produzido em 18/08/2026: cenário de aceite ponta a ponta determinístico, 18 condições PASS/FAIL, matriz de rastreabilidade sem lacunas e SLOs extraídos das fontes. **F0.5 está ✅ Concluída** — `docs/openapi/v1.yaml` produzido em 18/08/2026: OpenAPI 3.1 com **45 paths** e **46 operações**, exatamente as rotas de `SYSTEM_DESIGN §23.2`, nenhuma a mais e nenhuma a menos. **A FASE 0 está ✅ CONCLUÍDA** — as cinco subfases F0.1 a F0.5 entregues e validadas. **F1.1 está ✅ Concluída** — ambiente Docker de 6 serviços no ar com health checks verdes, Laravel 12.67 sobre PHP 8.3.33, `/health/live` e `/health/ready` respondendo, suíte de 15 testes verde **dentro do container** e CI configurado (build + testes + lint OpenAPI + scan de segredos). **F1.2 está ✅ Concluída** — estrutura modular com 5 módulos principais, 13 ServiceProviders registrados, Deptrac 0 violações, PHPStan nível 8 limpo, 14/14 barreiras arquiteturais com ProhibitionFixturesTest executáveis, 47 testes com 157 assertions, Reactor/Pint/CI estendido. **F1.3 está ✅ Concluída, e só passou a estar depois da F1.3.1** — a subfase foi declarada concluída em 18/08/2026 sem que a migration de `tenants` fosse descoberta pelo `migrate` e com o contexto de tenant em estado estático de processo; a auditoria de 21/08/2026 apurou, e a **F1.3.1 — Multi-Tenant Foundation Hardening** fechou: 106 testes verdes em ambiente limpo, Deptrac avaliando 81 dependências reais, barreiras arquiteturais falháveis e suíte hermética em banco dedicado. **F1.4-0 — Core Tenancy namespace alignment está ✅ Concluída** (21/08/2026): decisão **D-27** aprovada e implementada, com os 13 artefatos de tenancy migrados do layout plano para `Jmf\Core\Tenancy`, barreira arquitetural contra regressão e **nenhuma alteração funcional**. **F1.4-A — schema e migration de `applications` está ✅ Concluída** (21/08/2026): tabela fiel ao DDL de `§7.1`, descoberta automaticamente, reversível, 38 testes contra o MySQL real e três provas de mutação sobre as constraints — **sem model, action, evento ou endpoint**. A **FASE 1** está 🚧 Em andamento com F1.1, F1.2, F1.3, F1.3.1, F1.4-0 e F1.4-A concluídas; **a F1.4 permanece 🚧 em andamento** — F1.4-B (model e invariantes) não foi iniciada — e F1.5 a F1.11 permanecem em **⬜ Não iniciado**. O status é atualizado **neste arquivo** conforme a execução avança — o ROADMAP é documento vivo, não fotografia.
 
 ### Contrato de uma subfase
 
@@ -761,7 +761,12 @@ O tamanho e a coluna foram decididos e registrados em **D-26** — a decisão pr
 
 #### F1.4 — Applications ⬜
 
-> **F1.4-0 — Core Tenancy namespace alignment: ✅ concluída** (D-27). O submódulo `Jmf\Core\Tenancy` existe e os artefatos da F1.3 já vivem nele, então os artefatos desta subfase nascem em `modules/Core/Tenancy/{Domain,Application,Infrastructure}/`. **A F1.4 em si permanece ⬜ não iniciada.**
+> **Progresso por subetapa:**
+> - **F1.4-0 — Core Tenancy namespace alignment: ✅ concluída** (D-27). O submódulo `Jmf\Core\Tenancy` existe e os artefatos da F1.3 vivem nele.
+> - **F1.4-A — schema e migration de `applications`: ✅ concluída** (21/08/2026). Tabela criada fiel ao DDL de `SYSTEM_DESIGN §7.1`, descoberta automaticamente, reversível, com 34 testes de esquema contra o MySQL real e três provas de mutação sobre as constraints. **Só persistência** — não há model, action, evento nem endpoint.
+> - **F1.4-B — model, enums e invariantes: ⬜ não iniciada.**
+>
+> **A F1.4 como um todo permanece ⬜ não concluída.**
 >
 > Ratificado no planejamento: **G2** não implementar transição `paused → active`; **G3** `settings` sem contrato de chaves; **G4** não criar `vertical_module`, ausente do DDL de `§7.1`; **G5** não criar `ApplicationPaused`. Ver também **TD-22** (a F1.4 usa `Str::uuid7()`) e **TD-23** (a F1.4 não copia a idempotência não-concorrente do Tenant).
 
@@ -812,6 +817,63 @@ O tamanho e a coluna foram decididos e registrados em **D-26** — a decisão pr
 **Testes integração:** duas applications do mesmo tenant com slugs distintos; slug repetido no mesmo tenant falha; slug igual em tenants diferentes é permitido; application de outro tenant é invisível.
 
 **Segurança:** `sandbox` nunca compartilha dado com `production` — garantido por `application_id` nas queries de entidade canônica (validado em F2.5).
+
+##### F1.4-A — Schema e migration ✅ CONCLUÍDA *(21/08/2026)*
+
+Primeira subetapa: **exclusivamente** a camada de persistência. Nenhum model, action, evento,
+endpoint ou regra de negócio foi criado.
+
+**Migration:** `modules/Core/Database/migrations/2026_08_21_000001_create_applications_table.php` —
+mantida no nível do Core, e não em `Core/Tenancy/Database`, porque `SYSTEM_DESIGN §4` posiciona
+`Database/` por módulo, não por submódulo (confirmado em **D-27**).
+
+**Esquema entregue**, verificado contra `SHOW CREATE TABLE` e não contra a intenção da migration:
+
+| Objeto | Definição | Fonte |
+|---|---|---|
+| 11 colunas | `id · uuid · tenant_id · slug · name · type · environment · status · settings · created_at · updated_at` | `§7.1` |
+| `uuid` | `CHAR(36)` charset `ascii`, collation `ascii_bin` | `§6.1` |
+| `type` · `environment` · `status` | `VARCHAR ascii` + enum PHP em F1.4-B — nunca `ENUM` do MySQL | `§6.4` |
+| Defaults | `environment='production'` · `status='active'` | `§7.1` · D-20 |
+| `uq_applications_uuid` | UNIQUE **global** — exceção de constraint de `§12.1.1` | `§7.1` |
+| `uq_applications_tenant_slug` | UNIQUE **composta** — chave natural | `§7.1` · GLOSSARY §2.1 |
+| `ix_applications_tenant_status` | índice de acesso, `tenant_id`-first | `§7.1` · `§12.1` |
+| `fk_applications_tenant` | FK → `tenants(id)`, **`ON DELETE RESTRICT`** e **`ON UPDATE RESTRICT`** | `§6.4`: *"RESTRICT por padrão; CASCADE apenas ... configuração do próprio tenant"* — `§7.1` é silencioso, e é explícito onde quer CASCADE |
+
+**Ausências deliberadas:** `deleted_at` (`§6.4`, SD-05 — soft delete não é usado em tabela alguma) ·
+`vertical_module` (**G4** — está em `ARCHITECTURE §12` e não no DDL normativo) · default em
+`settings` (**G3**, e o MySQL não aceita default literal em coluna JSON).
+
+**Testes adicionados — 38, todos contra o MySQL real:**
+
+| Arquivo | Cobertura |
+|---|---|
+| `tests/Feature/Applications/ApplicationsSchemaTest.php` | 34 casos: tabela existe; **as 11 colunas e nenhuma a mais**; tipo, nulabilidade e default de cada coluna lidos de `information_schema`; charset `ascii` e collation `ascii_bin`; ausência de `deleted_at` e de `vertical_module`; as 4 chaves e nenhuma a mais; unicidade global do `uuid`; unicidade composta por tenant; índice de acesso começando por `tenant_id`; FK com `RESTRICT` nos dois sentidos; defaults aplicados quando a coluna é omitida; mesmo slug em tenants diferentes; slug duplicado no mesmo tenant rejeitado; `uuid` duplicado rejeitado entre tenants; tenant inexistente rejeitado; **tenant com application não pode ser apagado**; e 6 casos de coluna obrigatória recusando `NULL` |
+| `ModuleMigrationDiscoveryTest` *(estendido)* | 4 casos: tabela existe após `migrate:fresh`; `migrate:status` lista a migration; o migrator resolve o arquivo; a migration está no caminho do Core e **não** em `Core/Tenancy/Database` |
+| `MigrationReversibilityTest` *(estendido)* | Ciclo `fresh → rollback → migrate` cobrindo `applications`. Como ela tem FK para `tenants`, o rollback passar prova que a ordem de reversão respeita a dependência |
+
+**Provas por mutação**, aplicadas e revertidas:
+
+| Mutação | Testes que reprovam |
+|---|---|
+| Remover `uq_applications_tenant_slug` | 3 |
+| Remover `fk_applications_tenant` | 3 |
+| Tornar `tenant_id` nullable | 2 |
+
+**Critérios de aceite:**
+- [x] Migration descoberta automaticamente — sem `--path`, sem execução manual, sem estado prévio.
+- [x] `migrate:fresh` cria `applications`; `migrate:status` a lista; `rollback` a remove; `migrate` a recria.
+- [x] FK para `tenants` com `RESTRICT` verificado em `information_schema`.
+- [x] Unicidades oficiais funcionam, provadas por violação real e por mutação.
+- [x] Colunas obrigatórias recusam `NULL`; defaults conferem com `§7.1`.
+- [x] Nenhum campo não especificado; `vertical_module` não criado.
+- [x] Nenhum model, action, evento ou endpoint; OpenAPI inalterado.
+
+**Fora do escopo, para F1.4-B em diante:** model `Application` e uso de `BelongsToTenant`; os três
+enums; geração de `uuid` com `Str::uuid7()`; `$fillable` restrito; actions; `ApplicationResolver`;
+evento `ApplicationCreated`; comandos de console.
+
+---
 
 **Critérios de aceite:**
 - [ ] `(tenant_id, slug)` único e testado.
@@ -5500,6 +5562,7 @@ Dívidas **conscientes e datadas**. Toda linha aqui é uma decisão de adiar, n�
 | **TD-21** | `qossmic/deptrac` marcado como abandonado; o pacote mantido passou a ser `deptrac/deptrac` | **F1.3.1** | A migração é troca de nome de pacote, não de configuração, e não corrige nenhuma falha em aberto. Fazê-la junto com a correção do CI misturaria duas mudanças de natureza diferente na mesma janela de risco | Próxima subfase que tocar o ferramental de qualidade, **ou** a primeira incompatibilidade com PHP/Composer | Baixo — a versão instalada funciona, avalia 81 dependências e é fixada pelo `composer.lock` |
 | **TD-22** | `CreateTenantAction` gera `uuid` v4 (`Str::uuid()`); `SYSTEM_DESIGN §6.1.1` exige **v7** e cita `tenants.uuid` nominalmente | **F1.4-0** | Corrigir altera o identificador **público** de registro já existente — é mudança de comportamento, e a F1.4-0 é estritamente estrutural | Antes de existir superfície HTTP que exponha `tenants.uuid` (F1.5/F1.6), ou junto de uma migração de dados planejada | Baixo hoje — não há consumidor externo do uuid; a F1.4 já nasce com v7, então a divergência não se propaga |
 | **TD-23** | `CreateTenantAction` faz a checagem de idempotência **fora** da transação: duas chamadas concorrentes com o mesmo slug passam ambas e uma morre no índice único | **F1.4-0** *(apurado na auditoria pós-F1.3 como P1-5)* | Retrofit é mudança de comportamento sob concorrência e merece teste próprio; a F1.4-0 não altera lógica | Quando houver criação de tenant por caminho concorrente, **ou** junto da próxima alteração funcional em `CreateTenantAction` | Médio — o índice único protege os dados, mas a idempotência, que é requisito declarado, não é segura sob concorrência |
+| **TD-24** | A tabela `tenants` guarda `uuid` e `status` em `utf8mb4`; `§6.1` e `§7.1` especificam `ascii` (e `ascii_bin` para o identificador público) | **F1.4-A** *(apurado ao implementar `applications` conforme a especificação)* | Corrigir é `ALTER TABLE` de conversão de charset sobre tabela existente — mudança de esquema com dado, não estrutura de código, e fora do escopo de uma subetapa que só cria tabela nova | Junto da próxima migration que já toque em `tenants`, **ou** antes de a tabela ter volume relevante | Baixo — `applications` já nasce correta, então a divergência não se propaga; o custo é índice maior e comparação acento-insensível onde ela é indiferente |
 
 ### Dívidas contraídas na revisão v1.1 — redução da Foundation
 

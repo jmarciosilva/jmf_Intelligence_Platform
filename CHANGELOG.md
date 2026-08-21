@@ -12,6 +12,61 @@ que é a unidade de trabalho real (`ROADMAP.md`, "Contrato de uma subfase").
 
 ---
 
+## F1.4-A — Applications schema foundation · 2026-08-21
+
+Primeira subetapa funcional da F1.4: **exclusivamente** a camada de persistência.
+
+> Nenhum model, action, evento, endpoint ou regra de negócio foi criado. `docs/openapi/v1.yaml`
+> permanece inalterado — `§23.4` mantém a gestão de Application como operação de console, sem
+> superfície HTTP.
+
+### Adicionado
+
+- **Tabela `applications`**, em `modules/Core/Database/migrations/2026_08_21_000001_create_applications_table.php`.
+  Transcrição fiel do DDL de `SYSTEM_DESIGN §7.1`: 11 colunas, `uuid` em `CHAR(36) ascii/ascii_bin`
+  (`§6.1`), enums como `VARCHAR ascii` e nunca `ENUM` do MySQL (`§6.4`), defaults
+  `environment='production'` e `status='active'`, `settings JSON NOT NULL`, timestamps
+  `DATETIME(3)`.
+- **Chaves:** `uq_applications_uuid` (única global — exceção de constraint de `§12.1.1`),
+  `uq_applications_tenant_slug` (chave natural composta) e `ix_applications_tenant_status` (índice
+  de acesso, `tenant_id`-first por `§12.1`).
+- **`fk_applications_tenant`** → `tenants(id)` com **`ON DELETE RESTRICT`** e **`ON UPDATE RESTRICT`**.
+  `§6.4` define `RESTRICT` como padrão e reserva `CASCADE` para tabela de configuração do tenant ou
+  composição estrita; `§7.1` é silencioso sobre a regra, e é explícito onde quer `CASCADE`
+  (`identity_keys`, `transaction_items`). Consequência testada: apagar um tenant que ainda tem
+  application **falha**, em vez de levar as applications junto em silêncio.
+- **`tests/Feature/Applications/ApplicationsSchemaTest.php`** — 34 casos contra o MySQL real, lendo
+  `information_schema` e provocando violação de constraint de verdade. Inclui *"as 11 colunas e
+  nenhuma a mais"* e *"as 4 chaves e nenhuma a mais"*, que é o que impede schema drift silencioso.
+- `ModuleMigrationDiscoveryTest` e `MigrationReversibilityTest` estendidos para cobrir
+  `applications`. Como ela tem FK para `tenants`, o rollback passar prova que a ordem de reversão
+  respeita a dependência.
+
+### Ausências deliberadas
+
+- `deleted_at` — `§6.4` e SD-05: soft delete não é usado em tabela alguma.
+- `vertical_module` — **G4**: aparece em `ARCHITECTURE §12` e não no DDL normativo de `§7.1`.
+- Default em `settings` — **G3**, e o MySQL não aceita default literal em coluna JSON.
+- Geração de `uuid` — pertence ao model, em F1.4-B. As fixturas de teste já usam `Str::uuid7()`
+  conforme `§6.1.1`, sem copiar o precedente `Str::uuid()` registrado em TD-22.
+
+### Provas por mutação
+
+| Mutação | Testes que reprovam |
+|---|---|
+| Remover `uq_applications_tenant_slug` | 3 |
+| Remover `fk_applications_tenant` | 3 |
+| Tornar `tenant_id` nullable | 2 |
+
+### Dívida técnica registrada, não paga
+
+- **TD-24** — a tabela `tenants` guarda `uuid` e `status` em `utf8mb4`, e `§6.1`/`§7.1` especificam
+  `ascii`. Apurado ao implementar `applications` conforme a especificação. Corrigir é `ALTER TABLE`
+  de conversão de charset sobre tabela com dado — fora do escopo de uma subetapa que só cria tabela
+  nova. `applications` já nasce correta, então a divergência não se propaga.
+
+---
+
 ## F1.4-0 — Core Tenancy namespace alignment · 2026-08-21
 
 Subfase **estrutural**, decorrente da decisão humana **D-27**. Executada antes de a F1.4 escrever a

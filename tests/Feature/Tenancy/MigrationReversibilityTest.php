@@ -46,10 +46,18 @@ class MigrationReversibilityTest extends BaseTestCase
         $this->artisan('migrate:fresh', ['--force' => true])->assertExitCode(0);
 
         $this->assertTrue(Schema::hasTable('tenants'), 'migrate:fresh precisa criar tenants');
+        $this->assertTrue(Schema::hasTable('applications'), 'migrate:fresh precisa criar applications');
         $this->assertTrue(Schema::hasTable('tenant_scoped_fixtures'));
 
         $this->artisan('migrate:rollback', ['--force' => true])->assertExitCode(0);
 
+        // `applications` tem FK para `tenants`. Se o rollback derrubasse as duas
+        // na ordem errada, o MySQL recusaria — que este passo passe prova que a
+        // ordem de reversão respeita a dependência.
+        $this->assertFalse(
+            Schema::hasTable('applications'),
+            'o down() de create_applications_table precisa derrubar a tabela'
+        );
         $this->assertFalse(
             Schema::hasTable('tenants'),
             'o down() de create_tenants_table precisa derrubar a tabela'
@@ -60,6 +68,10 @@ class MigrationReversibilityTest extends BaseTestCase
         $this->assertTrue(
             Schema::hasTable('tenants'),
             'a migration precisa reaplicar depois do rollback'
+        );
+        $this->assertTrue(
+            Schema::hasTable('applications'),
+            'a migration de applications precisa reaplicar depois do rollback'
         );
     }
 }

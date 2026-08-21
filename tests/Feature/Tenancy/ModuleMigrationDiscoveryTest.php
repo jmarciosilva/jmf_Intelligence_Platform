@@ -78,6 +78,48 @@ class ModuleMigrationDiscoveryTest extends TestCase
         $this->assertContains('2026_08_18_000001_create_tenants_table', $files);
     }
 
+    // ---------------------------------------------------------------- F1.4-A
+
+    public function test_applications_table_exists_in_a_freshly_migrated_database(): void
+    {
+        // Sem `--path`, sem execução manual, sem estado prévio: o RefreshDatabase
+        // acabou de rodar `migrate:fresh` e a tabela precisa estar lá.
+        $this->assertTrue(
+            Schema::hasTable('applications'),
+            'migrate:fresh precisa criar a tabela applications sem intervencao manual'
+        );
+    }
+
+    public function test_applications_migration_is_listed_by_migrate_status(): void
+    {
+        $this->artisan('migrate:status')
+            ->expectsOutputToContain('create_applications_table')
+            ->assertExitCode(0);
+    }
+
+    public function test_migrator_resolves_the_applications_migration_file(): void
+    {
+        $migrator = $this->app->make(Migrator::class);
+
+        $files = array_keys($migrator->getMigrationFiles($migrator->paths()));
+
+        $this->assertContains('2026_08_21_000001_create_applications_table', $files);
+    }
+
+    public function test_applications_migration_lives_in_the_core_module_path(): void
+    {
+        // D-27 manteve `Database/` no nível do Core, não dentro de `Tenancy/`:
+        // SYSTEM_DESIGN §4 posiciona migrations por módulo, não por submódulo.
+        $this->assertFileExists(
+            base_path('modules/Core/Database/migrations/2026_08_21_000001_create_applications_table.php')
+        );
+
+        $this->assertDirectoryDoesNotExist(
+            base_path('modules/Core/Tenancy/Database'),
+            'migrations nao migram para dentro do submodulo (§4, D-27)'
+        );
+    }
+
     /**
      * Diretórios de migration de módulo existentes no disco.
      *
