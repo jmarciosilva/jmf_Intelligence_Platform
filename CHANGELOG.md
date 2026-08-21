@@ -12,6 +12,82 @@ que é a unidade de trabalho real (`ROADMAP.md`, "Contrato de uma subfase").
 
 ---
 
+## D-28 — Lexical allowlist · 2026-08-21
+
+Barreira lexical do Core corrigida para implementar de fato a tabela de exceções de
+`SYSTEM_DESIGN §4.4`. Ver decisão **D-28** no ROADMAP.
+
+### Corrigido
+
+- **O `CoreLexicalTest` não tinha mecanismo de exceção algum**, apesar de `§4.4` afirmar que a
+  tabela era "explícita no próprio teste". As três exceções com sufixo passavam por acidente do
+  limite de palavra — ele nao casa dentro de `cart_added`, porque `_` e caractere de
+  palavra. `offer` e `contract`, valores isolados, teriam reprovado em F2.7.
+- **O limite de palavra não enxerga dentro de identificador:** `AffiliateResolver` e `$sellerId`
+  atravessavam a barreira — vocabulário de setor entrando como estrutura, que é o que a proibição
+  existe para impedir.
+- **Duas implementações divergentes da mesma regra.** `CoreLexicalTest` e
+  `ProhibitionFixturesTest::test_prohibition_3_core_lexical` varriam o Core cada um com o seu
+  código; ao acrescentar a allowlist a um, o outro passou a reprovar o mesmo arquivo. A regra passou
+  a viver em `tests/Architecture/Support/CoreLexicon.php`, consumida pelos dois.
+
+### Adicionado
+
+- `docs/glossary/allowed-core-enum-values.txt` — fonte única e versionada da allowlist, com teste
+  que reprova se ela divergir da tabela de `§4.4`.
+- `affiliate` ratificado como valor de `applications.type` em `§4.4`.
+
+---
+
+## F1.4-B — Application model invariants · 2026-08-21
+
+Representação de domínio e persistência de `Application`. **Sem action, evento, comando ou
+endpoint** — isso é F1.4-C. `docs/openapi/v1.yaml` permanece inalterado.
+
+Desbloqueada por **D-28**: a subfase parou antes da primeira classe porque `ApplicationType` inclui
+o valor `affiliate` por `§7.1`, e `§4.4` o proibia em `modules/Core` sem constar da allowlist.
+
+### Adicionado
+
+- **`Application`** em `Jmf\Core\Tenancy\Infrastructure\Models` — primeiro model de PRODUÇÃO a
+  usar `BelongsToTenant`. Até aqui o trait só existia sob fixture de teste.
+- **Três enums** em `Jmf\Core\Tenancy\Infrastructure\Enums`, com exatamente os valores de `§7.1`:
+  `ApplicationType` (7), `ApplicationEnvironment` (`production`/`sandbox`, D-20) e
+  `ApplicationStatus` (`active`/`paused`).
+- **UUID v7** gerado no `creating` (`§6.1.1`), com teste que verifica a **versão**, não só o formato
+  — TD-22 registra o precedente v4 do Tenant, que não foi copiado.
+- **`uuid` imutável após a criação.** Invariante derivada de `§6.1`: trocar o identificador público
+  repontaria em silêncio toda referência externa já entregue.
+- **74 testes**, entre eles IDOR por `find()` com id conhecido, resolução por `uuid` e `slug` de
+  outro tenant, `tenant_id`/`uuid` não mass assignable, reassignment cross-tenant rejeitado, e
+  leitura/escrita sem contexto falhando ruidosamente.
+- **Barreira nova:** todo model multi-tenant usa `BelongsToTenant`, exceto `Tenant`. Nada impedia o
+  próximo model de nascer sem o trait.
+
+### Decisões de implementação
+
+- **Defaults têm fonte única — o banco.** O model não duplica `status='active'` nem
+  `environment='production'`; a consequência é testada e documentada.
+- **Sem `$hidden`:** não há campo sensível nesta entidade.
+- **`settings` sem contrato de chaves** (G3). Apurado em teste: o tipo JSON do MySQL **não preserva
+  a ordem das chaves** — quem consumir não pode depender dela, e F2.5 precisa saber ao escrever o
+  contrato.
+- **Sem lifecycle.** G2 permanece: a transição `paused → active` não é especificada.
+
+### Provas por mutação
+
+| Mutação | Testes que reprovam |
+|---|---|
+| `Str::uuid7()` → `Str::uuid()` | 2 |
+| Remover `use BelongsToTenant` | 33 |
+| `tenant_id` e `uuid` no `$fillable` | 2 |
+| Remover a guarda de imutabilidade do `uuid` | 1 |
+
+Deptrac subiu de 81 para **91** dependências avaliadas, com `Uncovered` em 0 — a classe nova entrou
+na análise, e não passou por omissão.
+
+---
+
 ## F1.4-A — Applications schema foundation · 2026-08-21
 
 Primeira subetapa funcional da F1.4: **exclusivamente** a camada de persistência.

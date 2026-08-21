@@ -3,6 +3,7 @@
 namespace Tests\Architecture;
 
 use Symfony\Component\Yaml\Yaml;
+use Tests\Architecture\Support\CoreLexicon;
 
 /**
  * Prohibition Fixtures Test
@@ -75,39 +76,30 @@ class ProhibitionFixturesTest extends ArchitectureTestCase
      */
     public function test_prohibition_3_core_lexical(): void
     {
-        // CoreLexicalTest is the detector
-        // Load forbidden terms
-        $termsFile = $this->basePath('docs/glossary/forbidden-core-terms.txt');
-        $this->assertFileExists($termsFile);
+        // Detector: `CoreLexicalTest`, sobre `Support\CoreLexicon`.
+        //
+        // Este teste consumia a MESMA regra reimplementada aqui, com a sua
+        // própria cópia do regex e sem allowlist. Quando a D-28 acrescentou a
+        // allowlist ao detector, esta cópia passou a reprovar um arquivo que o
+        // detector aprovava — duas leis para o mesmo fato. A regra agora vive em
+        // um lugar só, e este teste prova que ela está no lugar e efetiva.
+        $lexicon = new CoreLexicon($this->basePath());
 
-        $terms = array_filter(
-            array_map('trim', file($termsFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES))
+        $this->assertGreaterThan(
+            30,
+            count($lexicon->forbiddenTerms()),
+            'a lista de termos proibidos precisa estar carregada'
         );
 
-        $this->assertGreaterThan(30, count($terms), 'Forbidden terms list must be loaded');
-
-        // Proof: Core module does NOT contain any forbidden term
-        $corePath = $this->basePath('modules/Core');
-        $phpFiles = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($corePath, \RecursiveDirectoryIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::LEAVES_ONLY
+        $this->assertNotEmpty(
+            $lexicon->allowedEnumValues(),
+            'a allowlist de §4.4 precisa existir como arquivo versionado (D-28)'
         );
 
-        $violations = [];
-        foreach ($phpFiles as $file) {
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
+        $violations = $lexicon->violations();
 
-            $contents = file_get_contents($file->getRealPath());
-            foreach ($terms as $term) {
-                if (preg_match('/\b'.preg_quote($term, '/').'\b/i', $contents)) {
-                    $violations[] = "Term '$term' found in {$file->getRealPath()}";
-                }
-            }
-        }
-
-        $this->assertEmpty(
+        $this->assertSame(
+            [],
             $violations,
             'Core module must not contain forbidden terms. Violations: '.implode(', ', $violations)
         );

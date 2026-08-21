@@ -133,6 +133,13 @@ class CoreSubmoduleLayoutTest extends ArchitectureTestCase
             'Tenancy/Infrastructure/Traits/BelongsToTenant.php',
             'Tenancy/Infrastructure/Queue/TenantContextLifecycle.php',
             'Tenancy/Infrastructure/Console/Commands/CreateTenantCommand.php',
+
+            // F1.4-B — o GLOSSARY §2.1 declara o mesmo para Application:
+            // "Onde vive: Jmf\Core\Tenancy".
+            'Tenancy/Infrastructure/Models/Application.php',
+            'Tenancy/Infrastructure/Enums/ApplicationType.php',
+            'Tenancy/Infrastructure/Enums/ApplicationEnvironment.php',
+            'Tenancy/Infrastructure/Enums/ApplicationStatus.php',
         ];
 
         foreach ($expected as $relative) {
@@ -141,6 +148,39 @@ class CoreSubmoduleLayoutTest extends ArchitectureTestCase
                 "artefato de tenancy fora do lugar declarado no GLOSSARY: {$relative}"
             );
         }
+    }
+
+    /**
+     * Todo model multi-tenant usa `BelongsToTenant` (`§6.3`).
+     *
+     * Barreira que não existia até a F1.4-B: `Application` é o primeiro model de
+     * produção a usar o trait, e nada impedia o próximo de nascer sem ele. O
+     * isolamento não pode depender de quem escreve lembrar do trait.
+     *
+     * `Tenant` é a única exceção — é a raiz do isolamento, não sujeita a ele
+     * (ADR-0002).
+     */
+    public function test_every_multi_tenant_model_uses_the_tenant_trait(): void
+    {
+        $rootModels = ['Tenant.php'];
+        $violations = [];
+
+        foreach (glob($this->basePath('modules/Core/*/Infrastructure/Models/*.php')) ?: [] as $file) {
+            if (in_array(basename($file), $rootModels, true)) {
+                continue;
+            }
+
+            if (! str_contains((string) file_get_contents($file), 'use BelongsToTenant;')) {
+                $violations[] = $this->relativeToCore($file);
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $violations,
+            "model multi-tenant sem BelongsToTenant — o isolamento vira disciplina, e disciplina vaza:\n".
+            implode("\n", $violations)
+        );
     }
 
     /**
